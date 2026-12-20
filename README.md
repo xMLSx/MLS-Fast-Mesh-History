@@ -32,31 +32,43 @@ Because GoKlipper only stores one `default` bed mesh profile at a time, comparin
 
 ## Installation
 
-### Option 1 — Fastest Install (1 command via SSH)
+> [!WARNING]
+> ![SSH User: root](https://img.shields.io/badge/SSH%20User-root-FF9100?style=for-the-badge) ![SSH Password: rockchip](https://img.shields.io/badge/SSH%20Password-rockchip-FF1744?style=for-the-badge)
+>
+> Standard SSH does not allow embedding the password inside the command. When prompted for the password, type **`rockchip`** and press **Enter** *(nothing will appear while typing—that is normal)*.
+
+### Option 1 — Fastest Install (via SSH)
 
 1. Find your printer's IP address on the touchscreen (**Settings → Network**), e.g. `192.168.1.50`.
 2. Open a terminal on your PC (**PowerShell / Command Prompt** on Windows, or **Terminal** on Mac/Linux) and connect to your printer:
    ```bash
    ssh root@192.168.1.50
    ```
-   *(Type `yes` if asked to trust the host, then enter the default Rinkhals password: `rockchip`.)*
+   If asked `Are you sure you want to continue connecting (yes/no)?`, type **`yes`** + **Enter**, then enter:
+
+   ![SSH Password: rockchip](https://img.shields.io/badge/SSH%20Password-rockchip-FF1744?style=for-the-badge)
+
 3. Paste this single command and press **Enter**:
    ```bash
    curl -fsSL https://raw.githubusercontent.com/xMLSx/kobra-s1-mesh-compare/main/mesh-compare.html -o /useremain/rinkhals/.current/home/rinkhals/apps/25-mainsail/mainsail/mesh-compare.html
    ```
-4. Open **`http://192.168.1.50:4409/mesh-compare.html`** in your browser. No reboot required!
+4. Open **`http://192.168.1.50:4409/mesh-compare.html`** in your browser *(replace `192.168.1.50` with your printer's IP)*.
+5. **Everything is done!** No reboot required—start capturing and comparing your bed meshes right away.
 
 ---
 
 ### Option 2 — Download to PC First (No Internet Needed on Printer)
 
 1. Click [`mesh-compare.html`](./mesh-compare.html) above and click **Download raw file**.
-2. Open a terminal in your `Downloads` folder and copy it to the printer (password: `rockchip`):
+2. Open a terminal in your `Downloads` folder and copy it to the printer:
    ```bash
    scp mesh-compare.html root@192.168.1.50:/useremain/rinkhals/.current/home/rinkhals/apps/25-mainsail/mainsail/mesh-compare.html
    ```
-   *(Prefer drag-and-drop? Connect with **WinSCP** via SFTP/SCP as `root` / `rockchip`, navigate to `/useremain/rinkhals/.current/home/rinkhals/apps/25-mainsail/mainsail/`, and drop `mesh-compare.html` inside.)*
+   ![SSH Password: rockchip](https://img.shields.io/badge/SSH%20Password-rockchip-FF1744?style=for-the-badge)
+
+   *(Prefer drag-and-drop? Connect with **WinSCP** via SFTP/SCP as `root` / `rockchip`, open `/useremain/rinkhals/.current/home/rinkhals/apps/25-mainsail/mainsail/`, and drop `mesh-compare.html` inside.)*
 3. Open **`http://192.168.1.50:4409/mesh-compare.html`** in your browser.
+4. **Everything is done!** No reboot required.
 
 ---
 
