@@ -863,7 +863,9 @@ async function runLevelMacro(macroName) {
   const tags = [];
   if (grid) {
     const n = parseInt(grid.split(",")[0], 10);
-    args.push(`PROBE_COUNT=${grid}`, `ALGORITHM=${n < 4 ? "lagrange" : "bicubic"}`);
+    // Include ROUND_PROBE_COUNT alongside PROBE_COUNT: GoKlipper's Update_config checks
+    // `radius != nil` (even when *radius == 0.0) and reads ROUND_PROBE_COUNT instead of PROBE_COUNT.
+    args.push(`PROBE_COUNT=${grid}`, `ROUND_PROBE_COUNT=${n}`, `ALGORITHM=${n < 4 ? "lagrange" : "bicubic"}`);
     tags.push(grid.replace(",", "×"));
   }
   if (taps) {
