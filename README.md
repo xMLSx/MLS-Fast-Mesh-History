@@ -154,7 +154,7 @@ Adding these macros is **highly recommended** to get the full benefit of this to
 
    Then click the **Save** icon at the **top right** (then close with `✕`). *(Do **not** click `SAVE & RESTART`.)*
       <img src="docs/step-save.png" alt="Click the Save icon at the top right of the editor" width="260" />
-<br>
+<br><br>
 4. Click the **Power button** at the **top right**, then click **Reboot** under **Host Control**. *(Do **not** use `Restart` or `Firmware Restart`—GoKlipper hangs on soft restart.)*
    <br>
    <img src="docs/step-reboot.png" alt="Click the top-right Power button, then click Reboot" width="200" />
