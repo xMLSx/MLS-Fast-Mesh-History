@@ -51,11 +51,11 @@ Because GoKlipper only stores one `default` bed mesh profile at a time, comparin
 
    <br>
 
-3. Paste this single command and press **Enter**:
+3. To add the extension, paste this single command and press **Enter**:
    ```bash
    curl -fsSL https://raw.githubusercontent.com/xMLSx/MLS-Fast-Mesh-History/main/mesh-compare.html -o /useremain/rinkhals/.current/home/rinkhals/apps/25-mainsail/mainsail/mesh-compare.html
    ```
-4. Open **`http://192.168.1.50:4409/mesh-compare.html`** in your browser *(replace `192.168.1.50` with your printer's IP)*.
+4. Now ppen **`http://192.168.1.50:4409/mesh-compare.html`** in your browser *(replace `192.168.1.50` with your printer's IP)*.
 5. **Everything is done!** No reboot required—start capturing and comparing your bed meshes right away.
 
 ---
