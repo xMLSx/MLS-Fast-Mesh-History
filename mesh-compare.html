@@ -492,7 +492,7 @@
   <header>
     <div>
       <h1>Bed Mesh Preview &amp; Compare</h1>
-      <div class="sub">Preview-only snapshots stored in Moonraker DB &middot; Macros synced with Mainsail &middot; Never modifies printer firmware &middot; v1.3</div>
+      <div class="sub">Preview-only snapshots stored in Moonraker DB &middot; Macros synced with Mainsail &middot; Never modifies printer firmware &middot; v1.4</div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <a class="back" href="/">← Back to Mainsail</a>
@@ -573,17 +573,17 @@
         <div class="macros-row controls-row">
           <div class="macros-left">
             <span class="macros-label">Controls</span>
-            <label class="probe-opt" id="optGrid" title="Override BED_MESH_CALIBRATE grid points live (no reboot needed)">
+            <label class="probe-opt" id="optGrid" title="Override BED_MESH_CALIBRATE grid points live (no reboot needed); times auto-update with Taps & real runs">
               <span>Grid</span>
               <select id="selProbeGrid">
                 <option value="">Config default</option>
-                <option value="3,3">3×3 (Ultra Fast)</option>
-                <option value="4,4">4×4 (Fast)</option>
-                <option value="5,5">5×5 (Stock)</option>
-                <option value="6,6">6×6</option>
-                <option value="7,7">7×7 (Detailed)</option>
-                <option value="8,8">8×8</option>
-                <option value="9,9">9×9 (Ultra Fine)</option>
+                <option value="3,3">3×3 · ~1:10</option>
+                <option value="4,4">4×4 · ~1:35</option>
+                <option value="5,5">5×5 · ~2:10</option>
+                <option value="6,6">6×6 · ~2:55</option>
+                <option value="7,7">7×7 · ~3:45</option>
+                <option value="8,8">8×8 · ~4:40</option>
+                <option value="9,9">9×9 · ~5:45</option>
               </select>
             </label>
             <label class="probe-opt" id="optTaps" title="Override probe taps per point live (no reboot needed)">
@@ -731,6 +731,7 @@ const LS_CAM = "kobra_s1_mesh_cam_v1";
 const LS_GRID = "kobra_s1_mesh_grid_v1";
 const LS_TAPS = "kobra_s1_mesh_taps_v1";
 const LS_HOLD = "kobra_s1_mesh_hold_v1";
+const LS_TIMES = "kobra_s1_mesh_times_v1";
 
 let liveMesh = null;
 let macroBodies = {};
@@ -831,9 +832,41 @@ $("btnCamToggle").onclick = () => {
 };
 
 // --- Macros & Live Temps ---
+let measuredGridTimes = {};
+try { measuredGridTimes = JSON.parse(localStorage.getItem(LS_TIMES) || "{}") || {}; } catch (_) {}
+
+function fmtDuration(totalSec) {
+  const s = Math.max(0, Math.round(totalSec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${String(rem).padStart(2, "0")}`;
+}
+
+function estimateGridSeconds(n, taps) {
+  // Calibrated to Kobra S1 real run: ~34s G28+park + ~2.25s first tap/move + ~1.60s per extra tap (8x8 @ 2 taps = 4:40)
+  const pts = n * n;
+  const perPt = 2.25 + Math.max(0, taps - 1) * 1.60;
+  return Math.round((34 + pts * perPt) / 5) * 5;
+}
+
+function updateGridTimeLabels() {
+  const taps = parseInt($("selProbeTaps").value, 10) || 2;
+  const sel = $("selProbeGrid");
+  for (const opt of sel.options) {
+    if (!opt.value) continue;
+    const n = parseInt(opt.value.split(",")[0], 10);
+    if (!Number.isFinite(n)) continue;
+    const key = `${opt.value}_${taps}`;
+    const realSec = measuredGridTimes[key];
+    const timeTxt = Number.isFinite(realSec) ? fmtDuration(realSec) : ("~" + fmtDuration(estimateGridSeconds(n, taps)));
+    opt.textContent = `${n}×${n} · ${timeTxt}`;
+  }
+}
+
 function updateProbeOptStyles() {
   $("optGrid").classList.toggle("override", Boolean($("selProbeGrid").value));
   $("optTaps").classList.toggle("override", Boolean($("selProbeTaps").value));
+  updateGridTimeLabels();
 }
 
 function initProbeOptions() {
@@ -898,14 +931,17 @@ async function runLevelMacro(macroName) {
     tags.push(`${taps} ${taps === "1" ? "tap" : "taps"}`);
   }
   const patched = body.replace(/^\s*BED_MESH_CALIBRATE\b[^\r\n]*/gim, `BED_MESH_CALIBRATE ${args.join(" ")}`);
-  return runGcode(patched, `${baseLabel} (${tags.join(", ")})`);
+  const hasHeatWait = /\bM190\b|\bM109\b/i.test(body);
+  const benchMeta = (!hasHeatWait && grid) ? { grid, taps: parseInt(taps, 10) || 2 } : null;
+  return runGcode(patched, `${baseLabel} (${tags.join(", ")})`, benchMeta);
 }
 
-async function runGcode(script, labelText) {
+async function runGcode(script, labelText, benchMeta = null) {
   if (macroRunning) return;
   if (/TURN_OFF_HEATERS|BED_LEVEL/i.test(script)) clearHeaterHold();
   macroRunning = true;
   setMacroButtonsDisabled(true);
+  const t0 = Date.now();
   setPill("busy", `Running ${labelText || script}...`);
   try {
     const r = await fetch("/printer/gcode/script", {
@@ -917,7 +953,14 @@ async function runGcode(script, labelText) {
       const txt = await r.text();
       throw new Error(txt || ("HTTP " + r.status));
     }
-    setPill("ok", `Finished ${labelText || script}`);
+    const elapsedSec = Math.round((Date.now() - t0) / 1000);
+    if (benchMeta && elapsedSec >= 20) {
+      measuredGridTimes[`${benchMeta.grid}_${benchMeta.taps}`] = elapsedSec;
+      try { localStorage.setItem(LS_TIMES, JSON.stringify(measuredGridTimes)); } catch (_) {}
+      updateGridTimeLabels();
+    }
+    const timeNote = /LEVEL|MESH/i.test(script) && elapsedSec >= 10 ? ` (${fmtDuration(elapsedSec)})` : "";
+    setPill("ok", `Finished ${labelText || script}${timeNote}`);
     // If this was a leveling macro, immediately refresh & auto-capture the new mesh
     if (/LEVEL|MESH/i.test(script)) {
       await fetchLiveMesh();
