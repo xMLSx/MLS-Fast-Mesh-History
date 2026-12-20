@@ -39,9 +39,17 @@ Because GoKlipper only stores one `default` bed mesh profile at a time, comparin
    ```bash
    ssh root@192.168.1.50
    ```
-   If asked `Are you sure you want to continue connecting (yes/no)?`, type **`yes`** + **Enter**, then enter:
+   If asked `Are you sure you want to continue connecting (yes/no)?`, type **`yes`** then press **Enter**.
 
-   ![SSH Password: rockchip](https://img.shields.io/badge/SSH%20Password-rockchip-FF1744?style=for-the-badge)
+   Then enter the password *(click the copy icon on the right, paste it, and press **Enter** — characters stay hidden while typing)*:
+
+   ```text
+   rockchip
+   ```
+
+   You should see **`root@kobra-ks1-xxxx:/root#`** — that means you are connected to the printer via SSH!
+
+   <br>
 
 3. Paste this single command and press **Enter**:
    ```bash
@@ -59,7 +67,11 @@ Because GoKlipper only stores one `default` bed mesh profile at a time, comparin
    ```bash
    scp mesh-compare.html root@192.168.1.50:/useremain/rinkhals/.current/home/rinkhals/apps/25-mainsail/mainsail/mesh-compare.html
    ```
-   ![SSH Password: rockchip](https://img.shields.io/badge/SSH%20Password-rockchip-FF1744?style=for-the-badge)
+   When asked for the password, enter *(click to copy, paste, and press **Enter**)*:
+
+   ```text
+   rockchip
+   ```
 
    *(Prefer drag-and-drop? Connect with **WinSCP** via SFTP/SCP as `root` / `rockchip`, open `/useremain/rinkhals/.current/home/rinkhals/apps/25-mainsail/mainsail/`, and drop `mesh-compare.html` inside.)*
 3. Open **`http://192.168.1.50:4409/mesh-compare.html`** in your browser.
