@@ -85,69 +85,75 @@ Adding these macros is **highly recommended** to get the full benefit of this to
      <img src="docs/step-printer-custom.png" alt="Click printer.custom.cfg in Config Files" height="360" />
    </p>
 
-3. Scroll to the bottom of `printer.custom.cfg`, paste the macro blocks below, and click **Save & Close**.
-4. **Power-cycle / reboot the printer** from the touchscreen or power switch. *(Do **not** use Mainsail's `Restart` or `Firmware Restart`—GoKlipper hangs on soft restart.)*
+3. Scroll to the bottom of `printer.custom.cfg`, paste the macro blocks below, and click the **Save** icon at the **top right** (then close with `✕`). *(Do **not** click `SAVE & RESTART`.)*
+
+   <img src="docs/step-save.png" alt="Click the Save icon at the top right of the editor" width="260" />
+
+   ```ini
+   [gcode_macro 00_BED_LEVEL_NOW]
+   description: Level bed immediately at current temp (no heating/wipe)
+   gcode:
+     M117 Leveling now
+     G28
+     BED_MESH_CALIBRATE
+     SAVE_CONFIG
+     G90
+     G1 Z2 F900
+     TO_THROW_POSITION
+     M400
+     M84
+
+   [gcode_macro 60_BED_LEVEL_PLA]
+   description: Level bed at 60C for PLA (no nozzle heat/wipe)
+   gcode:
+     M117 Level bed 60C
+     M190 S60
+     G28
+     BED_MESH_CALIBRATE
+     TURN_OFF_HEATERS
+     SAVE_CONFIG
+     G90
+     G1 Z2 F900
+     TO_THROW_POSITION
+     M400
+     M84
+
+   [gcode_macro 75_BED_LEVEL_PETG]
+   description: Level bed at 75C for PETG (no nozzle heat/wipe)
+   gcode:
+     M117 Level bed 75C
+     M190 S75
+     G28
+     BED_MESH_CALIBRATE
+     TURN_OFF_HEATERS
+     SAVE_CONFIG
+     G90
+     G1 Z2 F900
+     TO_THROW_POSITION
+     M400
+     M84
+
+   [gcode_macro 100_BED_LEVEL_ABS]
+   description: Level bed at 100C for ABS/ASA (no nozzle heat/wipe)
+   gcode:
+     M117 Level bed 100C
+     M190 S100
+     G28
+     BED_MESH_CALIBRATE
+     TURN_OFF_HEATERS
+     SAVE_CONFIG
+     G90
+     G1 Z2 F900
+     TO_THROW_POSITION
+     M400
+     M84
+   ```
+
+4. Click the **Power button** at the **top right**, then click **Reboot** under **Host Control**. *(Do **not** use `Restart` or `Firmware Restart`—GoKlipper hangs on soft restart.)*
+
+   <img src="docs/step-reboot.png" alt="Click the top-right Power button, then click Reboot" width="200" />
+
 5. *(Optional)* To color-code and reorder the buttons, go to Mainsail → **Interface Settings → Macros → Management: Expert**. The Mesh Compare page automatically syncs your exact colors and order.
-
-```ini
-[gcode_macro 00_BED_LEVEL_NOW]
-description: Level bed immediately at current temp (no heating/wipe)
-gcode:
-  M117 Leveling now
-  G28
-  BED_MESH_CALIBRATE
-  SAVE_CONFIG
-  G90
-  G1 Z2 F900
-  TO_THROW_POSITION
-  M400
-  M84
-
-[gcode_macro 60_BED_LEVEL_PLA]
-description: Level bed at 60C for PLA (no nozzle heat/wipe)
-gcode:
-  M117 Level bed 60C
-  M190 S60
-  G28
-  BED_MESH_CALIBRATE
-  TURN_OFF_HEATERS
-  SAVE_CONFIG
-  G90
-  G1 Z2 F900
-  TO_THROW_POSITION
-  M400
-  M84
-
-[gcode_macro 75_BED_LEVEL_PETG]
-description: Level bed at 75C for PETG (no nozzle heat/wipe)
-gcode:
-  M117 Level bed 75C
-  M190 S75
-  G28
-  BED_MESH_CALIBRATE
-  TURN_OFF_HEATERS
-  SAVE_CONFIG
-  G90
-  G1 Z2 F900
-  TO_THROW_POSITION
-  M400
-  M84
-
-[gcode_macro 100_BED_LEVEL_ABS]
-description: Level bed at 100C for ABS/ASA (no nozzle heat/wipe)
-gcode:
-  M117 Level bed 100C
-  M190 S100
-  G28
-  BED_MESH_CALIBRATE
-  TURN_OFF_HEATERS
-  SAVE_CONFIG
-  G90
-  G1 Z2 F900
-  TO_THROW_POSITION
-  M400
-  M84
-```
 
 ---
 
