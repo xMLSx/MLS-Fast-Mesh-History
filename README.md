@@ -79,7 +79,11 @@ Adding these macros is **highly recommended** to get the full benefit of this to
 1. Open Mainsail in your browser: `http://<PRINTER_IP>:4409`.
 2. Click **Machine** in the left sidebar, then click **`printer.custom.cfg`** to open it in the editor. *(Tip: download a backup copy of your current `printer.custom.cfg` first.)*
 
-   <img src="docs/step-machine.png" alt="Click Machine in the Mainsail left sidebar" width="210" />
+   <p>
+     <img src="docs/step-machine.png" alt="Click Machine in the Mainsail left sidebar" height="360" />
+     &nbsp;&nbsp;
+     <img src="docs/step-printer-custom.png" alt="Click printer.custom.cfg in Config Files" height="360" />
+   </p>
 
 3. Scroll to the bottom of `printer.custom.cfg`, paste the macro blocks below, and click **Save & Close**.
 4. **Power-cycle / reboot the printer** from the touchscreen or power switch. *(Do **not** use Mainsail's `Restart` or `Firmware Restart`—GoKlipper hangs on soft restart.)*
