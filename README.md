@@ -67,9 +67,20 @@ Because GoKlipper only stores one `default` bed mesh profile at a time, comparin
 
 ---
 
-## Optional: Fast Bed-Leveling Macros (`printer.custom.cfg`)
+## Highly Recommended: Fast Bed-Leveling Macros (`printer.custom.cfg`)
 
-If you want one-click temperature-specific bed leveling buttons (that work with the live **Grid** and **Taps** selectors), you can add plain G-code macros like these to your Rinkhals `printer.custom.cfg` (via Mainsail → **Machine** → `printer.custom.cfg`) and reboot once:
+Adding these macros is **highly recommended** to get the full benefit of this tool:
+
+- **Much faster than stock bed leveling:** Skips heating and wiping the nozzle—it only heats the bed (if needed), homes, probes the mesh, saves, parks at the chute, and releases the motors. *(Make sure your nozzle tip is clean of filament ooze before running.)*
+- **Works with the live Grid & Taps selectors:** Pick `3×3`, `4×4`, `7×7`, `9×9`, or `1–3` taps on the page and click any macro—no reboot needed.
+
+### How to Add Them to Your Printer
+
+1. Open Mainsail in your browser: `http://<PRINTER_IP>:4409`.
+2. Click **Machine** in the left sidebar, then click **`printer.custom.cfg`** to open it in the editor. *(Tip: download a backup copy of your current `printer.custom.cfg` first.)*
+3. Scroll to the bottom of `printer.custom.cfg`, paste the macro blocks below, and click **Save & Close**.
+4. **Power-cycle / reboot the printer** from the touchscreen or power switch. *(Do **not** use Mainsail's `Restart` or `Firmware Restart`—GoKlipper hangs on soft restart.)*
+5. *(Optional)* To color-code and reorder the buttons, go to Mainsail → **Interface Settings → Macros → Management: Expert**. The Mesh Compare page automatically syncs your exact colors and order.
 
 ```ini
 [gcode_macro 00_BED_LEVEL_NOW]
@@ -131,7 +142,97 @@ gcode:
   M84
 ```
 
-*(You can organize and color-code these in Mainsail → **Interface Settings → Macros → Management: Expert**; the page automatically syncs your colors and order.)*
+---
+
+## Optional (Advanced): Probing, Homing & ACE Pro Tuning
+
+> [!CAUTION]
+> **Skip this section unless you know what each setting does.** Incorrect values in `printer.custom.cfg` can scratch your build plate, trigger probing errors, or jam ACE Pro filament swaps.
+> - **Back up `printer.custom.cfg` first** so you can revert easily.
+> - **`horizontal_move_z`:** Keep at **`2.0`** unless your bed is already very flat (< `0.5 mm` total warp). Lowering it to `0.8` on a warped/tilted bed will **scrape the nozzle across your PEI plate** between probe points.
+> - **`sample_retract_dist`:** Keep at **`1.2`** (stock: `2.0`). Lowering it too far (e.g. `0.6`) can cause `"Probe triggered prior to movement"` errors if the strain gauge hasn't fully released.
+> - **`[filament_hub]` (ACE Pro):** Only add this block if you want faster ACE Pro swaps and watch your first swaps closely—`unwind_length_after_triggered: 700` (stock: `1100`) depends on your PTFE tube length and can jam if too short, and `60–70 mm/s` feed/unwind can grind soft filaments.
+> - **Never add a `[cs1237]` override** in `printer.custom.cfg`—GoKlipper rejects it with Error `11407` and disables Rinkhals on boot.
+
+<details>
+<summary>Click to view reviewed optional tuning blocks for <code>printer.custom.cfg</code> (reboot required after editing)</summary>
+
+```ini
+# --- Bed mesh: 7 x 7 points, bicubic, inset 15 mm from plate edges -----
+[bed_mesh]
+# XY travel speed (mm/s) between probe points (stock: 300)
+speed: 300
+# Z lift clearance (mm) between probe points (stock: 3.0)
+# Safe default: 2.0. Only lower (e.g. 0.8-1.2) if your bed range is well under 0.5 mm!
+horizontal_move_z: 2.0
+# Front-left mesh boundary in mm; avoids flexible outer plate edge (stock: 5,5)
+mesh_min: 15, 15
+# Rear-right mesh boundary in mm; keeps center dead-on at 125,125 (stock: 245,245)
+mesh_max: 235, 235
+# Surface interpolation math; Klipper caps lagrange at 6 pts/axis (stock: lagrange)
+algorithm: bicubic
+# Grid of 49 points X,Y (odd count puts one exact point at bed center) (stock: 5,5)
+probe_count: 7, 7
+
+
+# --- Probing: soft touch + shorter retract -----------------------------
+# Controls BED_MESH_CALIBRATE and PROBE / PROBE_ACCURACY taps.
+[probe]
+# Optional softer tap speeds (uncomment to use; stock: 4.0)
+#speed: 2.0
+#final_speed: 1.0
+# Upward Z speed (mm/s) lifting away after a tap; hard Z ceiling is 15 (stock: 4.0)
+lift_speed: 4.0
+# Number of taps averaged per mesh point (stock: 2)
+samples: 2
+# Z retract distance (mm) between taps at the same point (stock: 2.0)
+# Safe default: 1.2. Very small values (e.g. 0.6) may cause "triggered prior to movement".
+sample_retract_dist: 1.2
+# Max allowed Z spread (mm) between taps before auto-retrying that point (stock: 0.04)
+samples_tolerance: 0.03
+# Max retry attempts on a noisy point before throwing an error (stock: 20)
+samples_tolerance_retries: 20
+
+
+# --- Z homing: softer final G28 Z touch --------------------------------
+# Controls G28 Z (keeps stock position_max: 253 mm Z travel).
+[stepper_z]
+# Downward Z speed (mm/s) for the first rough bed-find tap (stock: 6.0)
+homing_speed: 6.0
+# Downward Z speed (mm/s) for the final fine tap that sets Z=0 (stock: 3.0)
+second_homing_speed: 1.0
+# Z retract distance (mm) between the rough tap and final fine tap (stock: 4.0)
+homing_retract_dist: 1.5
+
+
+# --- ACE Pro (OPTIONAL — delete this entire block if unsure) -----------
+# Faster feed/unwind, swaps & shorter initial purge.
+# Watch the first few ACE swaps: lower feed/unwind if it skips/grinds, or raise
+# unwind_length_after_triggered (800-1100) if filament fails to clear the hub.
+[filament_hub]
+# Toolhead XY travel speed (mm/s) during filament swap moves (stock: 200)
+cruising_speed: 400
+# ACE v1 feed speed (mm/s) pushing filament toward the toolhead (stock: 30)
+v1_feed_speed: 60
+# ACE v1 unwind speed (mm/s) pulling filament back to the spool (stock: 20)
+v1_unwind_speed: 70
+# ACE v2 / Pro feed speed (mm/s) pushing filament toward the toolhead (stock: 30)
+v2_feed_speed: 60
+# ACE v2 / Pro unwind speed (mm/s) pulling filament back to the spool (stock: 20)
+v2_unwind_speed: 70
+# Older ACE unwind speed (mm/s) after the runout switch triggers (stock: 15)
+unwind_speed_old_ace: 60
+# Nozzle wiping speed (mm/s) during purge sweep (stock: 7)
+sweep_speed: 12
+# Retract length (mm) after filament sensor clears during swap (stock: 1100)
+unwind_length_after_triggered: 700
+# Pause (seconds) before flinging purged poop into the chute (stock: 5)
+delay_before_throw: 1
+# Firmware initial load purge multiplier; delete if slicer doesn't flush (stock: 1.5)
+flush_multiplier: 1.0
+```
+
+</details>
 
 ---
 
