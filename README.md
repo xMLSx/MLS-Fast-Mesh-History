@@ -87,7 +87,7 @@ Adding these macros is **highly recommended** to get the full benefit of this to
 
 3. Scroll to the bottom of `printer.custom.cfg`, paste the macro blocks below, and click the **Save** icon at the **top right** (then close with `✕`). *(Do **not** click `SAVE & RESTART`.)*
 
-   <img src="docs/step-save.png" alt="Click the Save icon at the top right of the editor" width="260" />
+
 
    ```ini
    [gcode_macro 00_BED_LEVEL_NOW]
@@ -148,6 +148,7 @@ Adding these macros is **highly recommended** to get the full benefit of this to
      M400
      M84
    ```
+      <img src="docs/step-save.png" alt="Click the Save icon at the top right of the editor" width="260" />
 
 4. Click the **Power button** at the **top right**, then click **Reboot** under **Host Control**. *(Do **not** use `Restart` or `Firmware Restart`—GoKlipper hangs on soft restart.)*
 
