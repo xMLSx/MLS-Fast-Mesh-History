@@ -78,6 +78,9 @@ Adding these macros is **highly recommended** to get the full benefit of this to
 
 1. Open Mainsail in your browser: `http://<PRINTER_IP>:4409`.
 2. Click **Machine** in the left sidebar, then click **`printer.custom.cfg`** to open it in the editor. *(Tip: download a backup copy of your current `printer.custom.cfg` first.)*
+
+   <img src="docs/step-machine.png" alt="Click Machine in the Mainsail left sidebar" width="210" />
+
 3. Scroll to the bottom of `printer.custom.cfg`, paste the macro blocks below, and click **Save & Close**.
 4. **Power-cycle / reboot the printer** from the touchscreen or power switch. *(Do **not** use Mainsail's `Restart` or `Firmware Restart`—GoKlipper hangs on soft restart.)*
 5. *(Optional)* To color-code and reorder the buttons, go to Mainsail → **Interface Settings → Macros → Management: Expert**. The Mesh Compare page automatically syncs your exact colors and order.
