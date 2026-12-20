@@ -827,12 +827,36 @@ function initProbeOptions() {
   };
 }
 
-function runLevelMacro(macroName) {
+async function fetchMacroBodies() {
+  try {
+    const r = await fetch("/printer/objects/query?configfile");
+    if (!r.ok) return {};
+    const d = await r.json();
+    const cfgSettings = (d.result && d.result.status && d.result.status.configfile && d.result.status.configfile.settings) || {};
+    for (const [k, v] of Object.entries(cfgSettings)) {
+      if (k.startsWith("gcode_macro ") && v && typeof v.gcode === "string") {
+        macroBodies[k.slice("gcode_macro ".length).toLowerCase()] = v.gcode;
+      }
+    }
+    return cfgSettings;
+  } catch (_) {
+    return {};
+  }
+}
+
+async function runLevelMacro(macroName) {
   const baseLabel = macroName.replace(/_/g, " ");
   const grid = $("selProbeGrid").value;
   const taps = $("selProbeTaps").value;
-  const body = macroBodies[macroName.toLowerCase()];
-  if ((!grid && !taps) || !body || !/^\s*BED_MESH_CALIBRATE\b/im.test(body)) {
+  if (!grid && !taps) {
+    return runGcode(macroName, baseLabel);
+  }
+  const key = macroName.toLowerCase();
+  if (!macroBodies[key]) {
+    await fetchMacroBodies();
+  }
+  const body = macroBodies[key];
+  if (!body || !/^\s*BED_MESH_CALIBRATE\b/im.test(body)) {
     return runGcode(macroName, baseLabel);
   }
   const args = [];
@@ -892,23 +916,10 @@ async function loadMacros() {
   macroBodies = {};
 
   // Fetch Klipper macro bodies + Mainsail Expert macro groups in parallel
-  const [cfgRes, msRes] = await Promise.all([
-    fetch("/printer/objects/query?configfile").catch(() => null),
+  const [cfgSettings, msRes] = await Promise.all([
+    fetchMacroBodies(),
     fetch("/server/database/item?namespace=mainsail&key=macros").catch(() => null),
   ]);
-
-  let cfgSettings = {};
-  try {
-    if (cfgRes && cfgRes.ok) {
-      const d = await cfgRes.json();
-      cfgSettings = (d.result && d.result.status && d.result.status.configfile && d.result.status.configfile.settings) || {};
-      for (const [k, v] of Object.entries(cfgSettings)) {
-        if (k.startsWith("gcode_macro ") && v && typeof v.gcode === "string") {
-          macroBodies[k.slice("gcode_macro ".length).toLowerCase()] = v.gcode;
-        }
-      }
-    }
-  } catch (_) {}
 
   // 1. Try Mainsail's Expert macro groups (preserves user's exact order & button colors!)
   try {
