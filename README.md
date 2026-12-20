@@ -67,6 +67,7 @@ Because GoKlipper only stores one `default` bed mesh profile at a time, comparin
 
 ---
 
+<br>
 ## Highly Recommended: Fast Bed-Leveling Macros (`printer.custom.cfg`)
 
 Adding these macros is **highly recommended** to get the full benefit of this tool:
@@ -74,6 +75,7 @@ Adding these macros is **highly recommended** to get the full benefit of this to
 - **Much faster than stock bed leveling:** Skips heating and wiping the nozzle—it only heats the bed (if needed), homes, probes the mesh, saves, parks at the chute, and releases the motors. *(Make sure your nozzle tip is clean of filament ooze before running.)*
 - **Works with the live Grid & Taps selectors:** Pick `3×3`, `4×4`, `7×7`, `9×9`, or `1–3` taps on the page and click any macro—no reboot needed.
 
+<br>
 ### How to Add Them to Your Printer
 
 1. Open Mainsail in your browser: `http://<PRINTER_IP>:4409`.
@@ -154,13 +156,14 @@ Adding these macros is **highly recommended** to get the full benefit of this to
       <img src="docs/step-save.png" alt="Click the Save icon at the top right of the editor" width="260" />
 
 3. Click the **Power button** at the **top right**, then click **Reboot** under **Host Control**. *(Do **not** use `Restart` or `Firmware Restart`—GoKlipper hangs on soft restart.)*
-
    <img src="docs/step-reboot.png" alt="Click the top-right Power button, then click Reboot" width="200" />
+   <br>
 
-4. *(Optional)* To color-code and reorder the buttons, go to Mainsail → **Interface Settings → Macros → Management: Expert**. The Mesh Compare page automatically syncs your exact colors and order.
+5. *(Optional)* To color-code and reorder the buttons, go to Mainsail → **Interface Settings → Macros → Management: Expert**. The Mesh Compare page automatically syncs your exact colors and order.
 
 ---
 
+<br>
 ## Optional (Advanced): Probing, Homing & ACE Pro Tuning
 
 > [!CAUTION]
