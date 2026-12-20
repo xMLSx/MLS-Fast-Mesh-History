@@ -239,6 +239,14 @@
     color: var(--text);
   }
   .probe-opt.override select { color: #90caf9; }
+  .probe-opt.hold-active { border-color: rgba(255, 167, 38, 0.7); }
+  .probe-opt.hold-active select { color: #ffcc80; }
+  .hold-cd {
+    font-weight: 700;
+    color: #ffcc80;
+    font-variant-numeric: tabular-nums;
+    padding-left: 2px;
+  }
   .ctrl-sep {
     width: 1px;
     height: 20px;
@@ -484,7 +492,7 @@
   <header>
     <div>
       <h1>Bed Mesh Preview &amp; Compare</h1>
-      <div class="sub">Preview-only snapshots stored in Moonraker DB &middot; Macros synced with Mainsail &middot; Never modifies printer firmware &middot; v1.2</div>
+      <div class="sub">Preview-only snapshots stored in Moonraker DB &middot; Macros synced with Mainsail &middot; Never modifies printer firmware &middot; v1.3</div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <a class="back" href="/">← Back to Mainsail</a>
@@ -586,6 +594,20 @@
                 <option value="2">2 taps</option>
                 <option value="3">3 taps (Accurate)</option>
               </select>
+            </label>
+            <label class="probe-opt" id="optHold" title="Keep Bed/Nozzle heated past the printer's 10-min auto-sleep (keep tab open; auto turns off when timer finishes)">
+              <span>Hold</span>
+              <select id="selTempHold">
+                <option value="0">Off (10m)</option>
+                <option value="5">5 min</option>
+                <option value="15">15 min</option>
+                <option value="30">30 min</option>
+                <option value="45">45 min</option>
+                <option value="60">60 min</option>
+                <option value="90">90 min</option>
+                <option value="120">120 min</option>
+              </select>
+              <span id="holdCountdown" class="hold-cd" style="display:none;"></span>
             </label>
             <span class="ctrl-sep"></span>
             <button id="btnMotorsOff" class="sm" title="Send M84 to release stepper locks">Motors Off</button>
@@ -708,6 +730,7 @@ const LS_AUTO = "kobra_s1_mesh_autosave_v1";
 const LS_CAM = "kobra_s1_mesh_cam_v1";
 const LS_GRID = "kobra_s1_mesh_grid_v1";
 const LS_TAPS = "kobra_s1_mesh_taps_v1";
+const LS_HOLD = "kobra_s1_mesh_hold_v1";
 
 let liveMesh = null;
 let macroBodies = {};
@@ -880,6 +903,7 @@ async function runLevelMacro(macroName) {
 
 async function runGcode(script, labelText) {
   if (macroRunning) return;
+  if (/TURN_OFF_HEATERS|BED_LEVEL/i.test(script)) clearHeaterHold();
   macroRunning = true;
   setMacroButtonsDisabled(true);
   setPill("busy", `Running ${labelText || script}...`);
@@ -973,6 +997,89 @@ let lastNozTarget = 0;
 let bedHoldUntil = 0;
 let nozHoldUntil = 0;
 
+// Heater hold timer (keeps targets alive past Kobra S1's 10-min touchscreen SLEEP_MODE, then auto-offs)
+let heldBedTarget = 0;
+let heldNozTarget = 0;
+let holdEndsAt = 0;
+let lastKeepaliveMs = 0;
+
+function getHoldMinutes() {
+  return parseInt($("selTempHold").value, 10) || 0;
+}
+
+function clearHeaterHold() {
+  heldBedTarget = 0;
+  heldNozTarget = 0;
+  holdEndsAt = 0;
+  updateHoldUI();
+}
+
+function updateHoldUI() {
+  const mins = getHoldMinutes();
+  const active = holdEndsAt > Date.now() && (heldBedTarget > 0 || heldNozTarget > 0);
+  const cd = $("holdCountdown");
+  $("optHold").classList.toggle("override", mins > 0 && !active);
+  $("optHold").classList.toggle("hold-active", active);
+  if (active) {
+    const rem = Math.max(0, Math.ceil((holdEndsAt - Date.now()) / 1000));
+    const m = Math.floor(rem / 60);
+    const s = rem % 60;
+    cd.textContent = `${m}:${String(s).padStart(2, "0")}`;
+    cd.style.display = "";
+  } else {
+    cd.style.display = "none";
+  }
+}
+
+function initHoldTimer() {
+  const saved = localStorage.getItem(LS_HOLD) || "0";
+  if ([...$("selTempHold").options].some((o) => o.value === saved)) $("selTempHold").value = saved;
+  updateHoldUI();
+  $("selTempHold").onchange = () => {
+    const mins = getHoldMinutes();
+    localStorage.setItem(LS_HOLD, String(mins));
+    if (mins <= 0) {
+      clearHeaterHold();
+      setPill("ok", "Heater hold off (printer 10m sleep active)");
+    } else {
+      if (lastBedTarget > 0) heldBedTarget = lastBedTarget;
+      if (lastNozTarget > 0) heldNozTarget = lastNozTarget;
+      if (heldBedTarget > 0 || heldNozTarget > 0) {
+        holdEndsAt = Date.now() + mins * 60000;
+        setPill("ok", `Holding heater target for ${mins} min`);
+      } else {
+        holdEndsAt = 0;
+        setPill("ok", `Hold armed (${mins} min) — set Bed or Nozzle temp`);
+      }
+      updateHoldUI();
+    }
+  };
+  setInterval(tickHoldTimer, 1000);
+}
+
+async function tickHoldTimer() {
+  if (!holdEndsAt) return;
+  if (Date.now() >= holdEndsAt) {
+    const hadTargets = heldBedTarget > 0 || heldNozTarget > 0;
+    clearHeaterHold();
+    if (hadTargets && !macroRunning) {
+      bedHoldUntil = 0;
+      nozHoldUntil = 0;
+      try {
+        await fetch("/printer/gcode/script", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ script: "TURN_OFF_HEATERS" }),
+        });
+        setPill("ok", "Hold timer ended — heaters turned off");
+        setTimeout(pollTemps, 400);
+      } catch (_) {}
+    }
+    return;
+  }
+  updateHoldUI();
+}
+
 async function setHeaterTemp(heater, rawVal, maxTemp, label) {
   const n = Math.round(Number(rawVal));
   const target = Number.isFinite(n) ? Math.max(0, Math.min(maxTemp, n)) : 0;
@@ -981,13 +1088,23 @@ async function setHeaterTemp(heater, rawVal, maxTemp, label) {
   inp.value = String(target);
   if (isBed) { lastBedTarget = target; bedHoldUntil = Date.now() + 2500; }
   else { lastNozTarget = target; nozHoldUntil = Date.now() + 2500; }
+  const mins = getHoldMinutes();
+  if (isBed) heldBedTarget = mins > 0 ? target : 0;
+  else heldNozTarget = mins > 0 ? target : 0;
+  if (mins > 0 && (heldBedTarget > 0 || heldNozTarget > 0)) {
+    holdEndsAt = Date.now() + mins * 60000;
+  } else if (heldBedTarget === 0 && heldNozTarget === 0) {
+    holdEndsAt = 0;
+  }
+  updateHoldUI();
   $(isBed ? "pillBed" : "pillNoz").classList.toggle(isBed ? "heating-bed" : "heating-noz", target > 0);
   setPill("busy", target > 0 ? `Setting ${label} → ${target}°C...` : `Turning ${label} off...`);
   try {
     const cmd = `SET_HEATER_TEMPERATURE HEATER=${heater} TARGET=${target}`;
     const r = await fetch("/printer/gcode/script?script=" + encodeURIComponent(cmd), { method: "POST" });
     if (!r.ok) throw new Error(await r.text() || ("HTTP " + r.status));
-    setPill("ok", target > 0 ? `${label} target: ${target}°C` : `${label} off`);
+    const holdNote = (target > 0 && mins > 0) ? ` (holding ${mins}m)` : "";
+    setPill("ok", target > 0 ? `${label} target: ${target}°C${holdNote}` : `${label} off`);
     setTimeout(pollTemps, 400);
   } catch (e) {
     if (isBed) bedHoldUntil = 0; else nozHoldUntil = 0;
@@ -1051,11 +1168,32 @@ async function pollTemps() {
       $("inpNozTarget").value = String(nG);
       $("pillNoz").classList.toggle("heating-noz", nG > 0);
     }
+    // Keep heaters alive if printer's 10-min SLEEP_MODE turned them off while Hold timer is active
+    if (holdEndsAt > now && !macroRunning && now - lastKeepaliveMs > 4000) {
+      const restore = [];
+      if (heldBedTarget > 0 && bG === 0 && now >= bedHoldUntil) {
+        restore.push(`SET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${heldBedTarget}`);
+        bedHoldUntil = now + 3000;
+      }
+      if (heldNozTarget > 0 && nG === 0 && now >= nozHoldUntil) {
+        restore.push(`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${heldNozTarget}`);
+        nozHoldUntil = now + 3000;
+      }
+      if (restore.length) {
+        lastKeepaliveMs = now;
+        fetch("/printer/gcode/script", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ script: restore.join("\n") }),
+        }).catch(() => {});
+      }
+    }
   } catch (_) {}
 }
 
 $("btnMotorsOff").onclick = () => runGcode("M84", "Motors Off");
 $("btnHeatersOff").onclick = async () => {
+  clearHeaterHold();
   bedHoldUntil = 0;
   nozHoldUntil = 0;
   await runGcode("TURN_OFF_HEATERS", "Heaters Off");
@@ -1064,6 +1202,7 @@ $("btnHeatersOff").onclick = async () => {
 
 $("btnCancelJob").onclick = async () => {
   if (!confirm("Cancel the active print job?")) return;
+  clearHeaterHold();
   setPill("busy", "Cancelling print...");
   try {
     const r = await fetch("/printer/print/cancel", { method: "POST" });
@@ -1076,6 +1215,7 @@ $("btnCancelJob").onclick = async () => {
 
 $("btnEStop").onclick = async () => {
   if (!confirm("EMERGENCY STOP: immediately halts ALL motors, heaters, prints & leveling.\n\nNote: On GoKlipper you will need to reboot the printer afterwards. Stop now?")) return;
+  clearHeaterHold();
   setPill("err", "Sending EMERGENCY STOP...");
   try {
     const r = await fetch("/printer/emergency_stop", { method: "POST" });
@@ -1989,6 +2129,7 @@ $("fileImport").onchange = async (ev) => {
   updateAutoBtn();
   applyCamState();
   initProbeOptions();
+  initHoldTimer();
   await Promise.all([fetchLiveMesh(), loadSnapshots(), loadMacros(), pollTemps(), refreshLightStatus()]);
   setInterval(pollTemps, 2500);
   selAId = snapshots.length ? snapshots[0].id : "__live__";
