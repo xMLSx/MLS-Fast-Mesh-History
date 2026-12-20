@@ -159,9 +159,9 @@ Adding these macros is **highly recommended** to get the full benefit of this to
    <br>
    <img src="docs/step-reboot.png" alt="Click the top-right Power button, then click Reboot" width="200" />
    <br>
-
-6. *(Optional)* To color-code and reorder the buttons, go to Mainsail → **Interface Settings → Macros → Management: Expert**. The Mesh Compare page automatically syncs your exact colors and order.
-
+<br>
+5. *(Optional)* To color-code and reorder the buttons, go to Mainsail → **Interface Settings → Macros → Management: Expert**. The Mesh Compare page automatically syncs your exact colors and order.
+<br>
 ---
 
 <br>
