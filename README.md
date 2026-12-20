@@ -32,11 +32,6 @@ Because GoKlipper only stores one `default` bed mesh profile at a time, comparin
 
 ## Installation
 
-> [!WARNING]
-> ![SSH User: root](https://img.shields.io/badge/SSH%20User-root-FF9100?style=for-the-badge) ![SSH Password: rockchip](https://img.shields.io/badge/SSH%20Password-rockchip-FF1744?style=for-the-badge)
->
-> Standard SSH does not allow embedding the password inside the command. When prompted for the password, type **`rockchip`** and press **Enter** *(nothing will appear while typing—that is normal)*.
-
 ### Option 1 — Fastest Install (via SSH)
 
 1. Find your printer's IP address on the touchscreen (**Settings → Network**), e.g. `192.168.1.50`.
