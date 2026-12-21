@@ -1,1558 +1,1895 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<meta http-equiv="Pragma" content="no-cache" />
-<title>Kobra S1 — Bed Mesh Preview &amp; Compare</title>
-<style>
-  :root {
-    --bg: #121212;
-    --panel: #1e1e1e;
-    --panel2: #252525;
-    --border: #333333;
-    --text: #eaeaea;
-    --muted: #9e9e9e;
-    --accent: #2196f3;
-    --green: #2e7d32;
-    --amber: #ffb300;
-    --red: #ef5350;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding: 16px;
-  }
-  .wrap { max-width: 1420px; margin: 0 auto; }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 18px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 12px;
-  }
-  h1 { margin: 0 0 3px 0; font-size: 18px; }
-  .sub { font-size: 12px; color: var(--muted); }
-  a.back {
-    color: var(--accent);
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 6px 10px;
-    border: 1px solid #2b4c6f;
-    border-radius: 7px;
-    background: rgba(33,150,243,0.1);
-  }
-  a.back:hover { background: rgba(33,150,243,0.2); }
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: 11px 16px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 12px;
-  }
-  input[type="text"], select {
-    background: #141414;
-    color: var(--text);
-    border: 1px solid #424242;
-    border-radius: 7px;
-    padding: 8px 10px;
-    font-size: 13px;
-  }
-  input[type="text"] { min-width: 210px; flex: 1; max-width: 320px; }
-  button {
-    background: #2c2c2c;
-    color: var(--text);
-    border: 1px solid #474747;
-    border-radius: 7px;
-    padding: 8px 13px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  button:hover { background: #383838; }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  button.primary { background: #1976d2; border-color: #2196f3; color: #fff; }
-  button.primary:hover { background: #1565c0; }
-  button.green-main {
-    background: #2e7d32;
-    border-color: #4caf50;
-    color: #ffffff;
-    box-shadow: 0 0 0 1px rgba(76,175,80,0.35);
-  }
-  button.green-main:hover { background: #388e3c; }
-  button.danger { background: #7f1d1d; border-color: #ef5350; color: #fff; }
-  button.danger:hover { background: #991b1b; }
-  button.sm { padding: 4px 8px; font-size: 11px; }
-  button.active { background: #1976d2; border-color: #64b5f6; }
-  button.toggle-on { background: #1b5e20; border-color: #4caf50; color: #e8f5e9; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>Kobra S1 — Bed Mesh Preview &amp; Compare</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --panel: #1e1e1e;
+      --panel2: #252525;
+      --border: #333333;
+      --text: #eaeaea;
+      --muted: #9e9e9e;
+      --accent: #2196f3;
+      --green: #2e7d32;
+      --amber: #ffb300;
+      --red: #ef5350;
+    }
 
-  /* Mainsail-matched macro colors */
-  button.m-primary { background: #1976d2; border-color: #42a5f5; color: #fff; }
-  button.m-primary:hover { background: #1565c0; }
-  button.m-success { background: #2e7d32; border-color: #66bb6a; color: #fff; }
-  button.m-success:hover { background: #388e3c; }
-  button.m-warning { background: #e65100; border-color: #ffa726; color: #fff; }
-  button.m-warning:hover { background: #ef6c00; }
-  button.m-error { background: #c62828; border-color: #ef5350; color: #fff; }
-  button.m-error:hover { background: #d32f2f; }
-  button.m-info { background: #0277bd; border-color: #29b6f6; color: #fff; }
-  button.m-info:hover { background: #0288d1; }
-  button.m-secondary { background: #424242; border-color: #757575; color: #fff; }
-  button.m-secondary:hover { background: #525252; }
+    * {
+      box-sizing: border-box;
+    }
 
-  .status-pill {
-    font-size: 12px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: #262626;
-    color: var(--muted);
-    margin-left: auto;
-  }
-  .status-pill.ok { background: rgba(76,175,80,0.16); color: #81c784; }
-  .status-pill.new { background: rgba(33,150,243,0.2); color: #90caf9; }
-  .status-pill.busy { background: rgba(255,179,0,0.18); color: #ffd54f; }
-  .status-pill.err { background: rgba(239,83,80,0.18); color: #ef9a9a; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
 
-  /* Macros & Controls bar */
-  .macros-bar {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px 12px;
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin-bottom: 12px;
-  }
-  .macros-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 12px;
-  }
-  .macros-row.controls-row {
-    padding-top: 8px;
-    border-top: 1px solid rgba(255,255,255,0.07);
-  }
-  .macros-left {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 7px;
-  }
-  .macros-label {
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    min-width: 66px;
-  }
-  .macro-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .macros-bar button.sm { padding: 5px 10px; font-size: 11.5px; }
-  .temps-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    font-size: 11.5px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .temp-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    background: #171717;
-    border: 1px solid #333;
-    border-radius: 6px;
-    white-space: nowrap;
-    transition: border-color 0.15s ease;
-  }
-  .temp-pill.heating-bed { border-color: rgba(255, 167, 38, 0.55); }
-  .temp-pill.heating-noz { border-color: rgba(239, 83, 80, 0.55); }
-  .temp-pill strong { color: var(--text); font-weight: 700; }
-  .temp-sep { color: #555; }
-  .temp-input {
-    width: 44px;
-    padding: 2px 5px;
-    font-size: 11.5px;
-    font-weight: 700;
-    text-align: right;
-    color: var(--text);
-    background: #0e0e0e;
-    border: 1px solid #3d3d3d;
-    border-radius: 4px;
-    font-variant-numeric: tabular-nums;
-    -moz-appearance: textfield;
-  }
-  .temp-input::-webkit-outer-spin-button,
-  .temp-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-  .temp-input:hover { border-color: #5a5a5a; }
-  .temp-input:focus {
-    outline: none;
-    border-color: var(--accent);
-    background: #141414;
-  }
-  .temp-pill.heating-bed .temp-input { color: #ffcc80; }
-  .temp-pill.heating-noz .temp-input { color: #ef9a9a; }
-  .probe-opt {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 7px;
-    background: #171717;
-    border: 1px solid #333;
-    border-radius: 6px;
-    font-size: 11.5px;
-    color: var(--muted);
-    white-space: nowrap;
-    transition: border-color 0.15s ease;
-  }
-  .probe-opt.override { border-color: rgba(33,150,243,0.65); }
-  .probe-opt select {
-    padding: 2px 6px;
-    font-size: 11.5px;
-    font-weight: 700;
-    background: #0e0e0e;
-    border: 1px solid #3a3a3a;
-    border-radius: 4px;
-    color: var(--text);
-  }
-  .probe-opt.override select { color: #90caf9; }
-  .probe-opt.hold-active { border-color: rgba(255, 167, 38, 0.7); }
-  .probe-opt.hold-active select { color: #ffcc80; }
-  .hold-cd {
-    font-weight: 700;
-    color: #ffcc80;
-    font-variant-numeric: tabular-nums;
-    padding-left: 2px;
-  }
-  .ctrl-sep {
-    width: 1px;
-    height: 20px;
-    background: rgba(255,255,255,0.1);
-    margin: 0 2px;
-  }
-  .safety-btns {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-  }
+    .wrap {
+      max-width: 1420px;
+      margin: 0 auto;
+    }
 
-  .layout {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 14px;
-    align-items: start;
-  }
-  @media (max-width: 960px) {
-    .layout { grid-template-columns: 1fr; }
-  }
-  .sidebar { display: flex; flex-direction: column; gap: 14px; }
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
-  }
-  .panel h2 {
-    margin: 0 0 10px 0;
-    font-size: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
 
-  /* Camera box */
-  .cam-wrap {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #0d0d0d;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .cam-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .cam-placeholder {
-    font-size: 12px;
-    color: var(--muted);
-    text-align: center;
-    padding: 12px;
-  }
+    h1 {
+      margin: 0 0 3px 0;
+      font-size: 18px;
+    }
 
-  .snap-list { display: flex; flex-direction: column; gap: 8px; max-height: 620px; overflow-y: auto; }
-  .snap-item {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px;
-  }
-  .snap-item.sel-a { border-left: 3px solid var(--accent); }
-  .snap-item.sel-b { border-right: 3px solid var(--amber); }
-  .snap-title { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; gap: 6px; }
-  .snap-meta { font-size: 11px; color: var(--muted); margin: 4px 0 8px 0; font-variant-numeric: tabular-nums; }
-  .snap-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
-  .compare-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    padding: 10px 12px;
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin-bottom: 12px;
-    font-size: 13px;
-  }
-  .stats-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .stat-card {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 9px 11px;
-  }
-  .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .stat-val { font-size: 18px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
-  .good { color: #4caf50; }
-  .bad { color: var(--red); }
+    a.back {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border: 1px solid #2b4c6f;
+      border-radius: 7px;
+      background: rgba(33, 150, 243, 0.1);
+    }
 
-  .maps-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 12px;
-  }
-  .maps-3d-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 10px;
-  }
-  @media (max-width: 780px) {
-    .maps-3d-grid { grid-template-columns: 1fr; }
-  }
-  .map-box {
-    background: #171717;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 10px;
-  }
-  .map-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-  .map-head select {
-    padding: 4px 7px;
-    font-size: 12px;
-    max-width: 240px;
-  }
-  .map-sub { font-size: 11px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .axis-tag { font-size: 10px; color: var(--muted); text-align: center; margin: 3px 0; letter-spacing: 0.08em; text-transform: uppercase; }
-  .heatmap {
-    display: grid;
-    gap: 2px;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-  }
-  .cell {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    border-radius: 3px;
-    user-select: none;
-    cursor: crosshair;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.85);
-    border: 1px solid rgba(0,0,0,0.2);
-  }
-  .cell.hover { outline: 2px solid #ffffff; z-index: 2; }
-  .hover-info {
-    margin-top: 10px;
-    padding: 8px 12px;
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    font-size: 12px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    min-height: 34px;
-  }
-  .hover-info strong { color: var(--text); }
-  canvas.surf3d {
-    width: 100%;
-    height: 310px;
-    display: block;
-    background: #101010;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    cursor: grab;
-    touch-action: none;
-  }
-  canvas.surf3d:active { cursor: grabbing; }
-  canvas.surf3d.tall { height: 420px; }
-  .legend-bar {
-    height: 10px;
-    border-radius: 5px;
-    margin-top: 8px;
-    background: linear-gradient(90deg, #1d4ed8, #06b6d4, #22c55e, #eab308, #ef4444);
-  }
-  .legend-lbls {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: var(--muted);
-    margin-top: 3px;
-    font-variant-numeric: tabular-nums;
-  }
-  .section-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 14px;
-    margin-bottom: 6px;
-  }
-  .section-bar h3 { margin: 0; font-size: 13px; color: var(--text); }
+    a.back:hover {
+      background: rgba(33, 150, 243, 0.2);
+    }
 
-  /* Name modal */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.68);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 999;
-    padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--panel);
-    border: 1px solid #4a4a4a;
-    border-radius: 12px;
-    padding: 18px 20px;
-    width: 100%;
-    max-width: 420px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.55);
-  }
-  .modal h3 { margin: 0 0 6px 0; font-size: 16px; }
-  .modal p { margin: 0 0 12px 0; font-size: 12px; color: var(--muted); }
-  .modal input[type="text"] { width: 100%; max-width: none; margin-bottom: 8px; }
-  .modal-preview { font-size: 12px; color: #90caf9; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>Bed Mesh Preview &amp; Compare</h1>
-      <div class="sub">Preview-only snapshots stored in Moonraker DB &middot; Macros synced with Mainsail &middot; Never modifies printer firmware &middot; v1.4</div>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <a class="back" href="/">← Back to Mainsail</a>
-      <button id="btnAutoSave" class="toggle-on">Auto-Save New: ON</button>
-      <button id="btnExport">Export JSON</button>
-      <button id="btnImport">Import JSON</button>
-      <input id="fileImport" type="file" accept=".json" style="display:none;" />
-    </div>
-  </header>
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
 
-  <div class="bar">
-    <input id="snapName" type="text" placeholder="Optional quick label (HH:MM added automatically)" />
-    <button id="btnSave" class="primary">Save Snapshot Now</button>
-    <span id="liveSummary" style="font-size:12px;color:var(--muted);">Loading live mesh...</span>
-    <span id="storagePill" class="status-pill">Connecting...</span>
-  </div>
+    input[type="text"],
+    select {
+      background: #141414;
+      color: var(--text);
+      border: 1px solid #424242;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
 
-  <div class="layout">
-    <div class="sidebar">
-      <!-- Live Camera Panel -->
-      <div class="panel">
-        <h2>
-          <span>Camera</span>
-          <div style="display:flex;gap:6px;">
-            <button id="btnLight" class="sm" title="Toggle chamber light">Light: —</button>
-            <button id="btnCamToggle" class="sm toggle-on">Live: ON</button>
-          </div>
-        </h2>
-        <div class="cam-wrap" id="camWrap">
-          <img id="camImg" alt="Printer Camera" />
-          <div id="camOffMsg" class="cam-placeholder" style="display:none;">Camera paused — click <strong>Live: OFF</strong> to resume.</div>
-        </div>
-      </div>
+    input[type="text"] {
+      min-width: 210px;
+      flex: 1;
+      max-width: 320px;
+    }
 
-      <!-- Saved Snapshots Panel -->
-      <div class="panel">
-        <h2>
-          <span>Saved Snapshots (<span id="snapCount">0</span>)</span>
-        </h2>
-        <div class="snap-list" id="snapList"></div>
-      </div>
-    </div>
+    button {
+      background: #2c2c2c;
+      color: var(--text);
+      border: 1px solid #474747;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-    <div class="panel">
-      <div class="tabs">
-        <button id="btnRefresh" class="green-main">Add Last Mesh</button>
-        <button id="tabCompare" class="active">Compare 2D + 3D</button>
-        <button id="tabSingle">Single 2D + 3D</button>
-        <label style="margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
-          <input type="checkbox" id="chkSharedScale" /> Shared scale (all views)
-        </label>
-      </div>
+    button:hover {
+      background: #383838;
+    }
 
-      <!-- Bed Leveling Macros & Printer Controls Bar -->
-      <div class="macros-bar">
-        <div class="macros-row">
-          <div class="macros-left">
-            <span class="macros-label">Macros</span>
-            <div class="macro-btns" id="macroBtns"><span style="font-size:12px;color:var(--muted);">Loading macros...</span></div>
-          </div>
-          <div class="temps-strip">
-            <div class="temp-pill" id="pillBed">
-              <span>Bed</span>
-              <strong id="tempBed">—</strong>
-              <span class="temp-sep">/</span>
-              <input id="inpBedTarget" class="temp-input" type="number" min="0" max="120" step="1" value="0" aria-label="Bed target temperature" title="Bed target °C (0–120, press Enter to set)" />
-              <span>°C</span>
-            </div>
-            <div class="temp-pill" id="pillNoz">
-              <span>Nozzle</span>
-              <strong id="tempNoz">—</strong>
-              <span class="temp-sep">/</span>
-              <input id="inpNozTarget" class="temp-input" type="number" min="0" max="320" step="1" value="0" aria-label="Nozzle target temperature" title="Nozzle target °C (0–320, press Enter to set)" />
-              <span>°C</span>
-            </div>
-          </div>
-        </div>
-        <div class="macros-row controls-row">
-          <div class="macros-left">
-            <span class="macros-label">Controls</span>
-            <label class="probe-opt" id="optGrid" title="Override BED_MESH_CALIBRATE grid points live (no reboot needed); times auto-update with Taps & real runs">
-              <span>Grid</span>
-              <select id="selProbeGrid">
-                <option value="">Config default</option>
-                <option value="3,3">3×3 · ~1:10</option>
-                <option value="4,4">4×4 · ~1:35</option>
-                <option value="5,5">5×5 · ~2:10</option>
-                <option value="6,6">6×6 · ~2:55</option>
-                <option value="7,7">7×7 · ~3:45</option>
-                <option value="8,8">8×8 · ~4:40</option>
-                <option value="9,9">9×9 · ~5:45</option>
-              </select>
-            </label>
-            <label class="probe-opt" id="optTaps" title="Override probe taps per point live (no reboot needed)">
-              <span>Taps</span>
-              <select id="selProbeTaps">
-                <option value="">Config default</option>
-                <option value="1">1 tap (Fast)</option>
-                <option value="2">2 taps</option>
-                <option value="3">3 taps (Accurate)</option>
-              </select>
-            </label>
-            <label class="probe-opt" id="optHold" title="Keep Bed/Nozzle heated past the printer's 10-min auto-sleep (keep tab open; auto turns off when timer finishes)">
-              <span>Hold</span>
-              <select id="selTempHold">
-                <option value="0">Off (10m)</option>
-                <option value="5">5 min</option>
-                <option value="15">15 min</option>
-                <option value="30">30 min</option>
-                <option value="45">45 min</option>
-                <option value="60">60 min</option>
-                <option value="90">90 min</option>
-                <option value="120">120 min</option>
-              </select>
-              <span id="holdCountdown" class="hold-cd" style="display:none;"></span>
-            </label>
-            <span class="ctrl-sep"></span>
-            <button id="btnMotorsOff" class="sm" title="Send M84 to release stepper locks">Motors Off</button>
-            <button id="btnHeatersOff" class="sm" title="Send TURN_OFF_HEATERS">Heaters Off</button>
-          </div>
-          <div class="safety-btns">
-            <button id="btnCancelJob" class="sm m-warning" title="Cleanly cancel an active print job">Cancel Print</button>
-            <button id="btnEStop" class="sm m-error" title="Immediately halt ANY job/leveling/motors (requires reboot on GoKlipper)">■ STOP</button>
-          </div>
-        </div>
-      </div>
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-      <div id="viewCompare">
-        <div class="compare-bar">
-          <label>Mesh A (New / Left): <select id="selA"></select></label>
-          <label>Mesh B (Old / Right): <select id="selB"></select></label>
-          <button id="btnSwap" class="sm">Swap A ⇄ B</button>
-        </div>
-        <div class="stats-row" id="compareStats"></div>
+    button.primary {
+      background: #1976d2;
+      border-color: #2196f3;
+      color: #fff;
+    }
 
-        <div class="section-bar">
-          <h3>3D Surface Comparison <span style="font-weight:400;color:var(--muted);font-size:12px;">(drag any 3D view — synced rotation &amp; shared Z scale)</span></h3>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="btnAdd3d" class="sm green-main">+ Add 3D View</button>
-            <button id="btn3dSide" class="sm active">Side-by-Side 3D</button>
-            <button id="btn3dOverlay" class="sm">Overlay 3D (A + B)</button>
-            <button id="btn3dReset" class="sm" title="Reset 3D perspective to Front, Top 45° view">Front 45°</button>
-          </div>
-        </div>
+    button.primary:hover {
+      background: #1565c0;
+    }
 
-        <div id="box3dSide" class="maps-3d-grid"></div>
+    button.green-main {
+      background: #2e7d32;
+      border-color: #4caf50;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(76, 175, 80, 0.35);
+    }
 
-        <div id="box3dOverlay" style="display:none;margin-top:10px;">
-          <div class="map-box">
-            <div class="map-head">
-              <span>3D Overlay — Mesh A (solid blue/cyan) vs Mesh B (solid orange/amber)</span>
-              <span class="map-sub" id="sub3dOverlay">Solid depth-sorted surfaces (whichever is higher shows on top)</span>
-            </div>
-            <canvas id="canvas3dOverlay" class="surf3d tall" width="960" height="420"></canvas>
-          </div>
-        </div>
+    button.green-main:hover {
+      background: #388e3c;
+    }
 
-        <div class="section-bar" style="margin-top:16px;">
-          <h3>2D Heatmaps &amp; Point-by-Point Difference (A − B)</h3>
-        </div>
-        <div class="maps-grid">
-          <div class="map-box">
-            <div class="map-head"><span id="titleA">Mesh A</span><span class="map-sub" id="subA"></span></div>
-            <div class="axis-tag">Back (Y max)</div>
-            <div class="heatmap" id="mapA"></div>
-            <div class="axis-tag">Front (Y min)</div>
-            <div class="legend-bar"></div>
-            <div class="legend-lbls" id="legA"></div>
-          </div>
-          <div class="map-box">
-            <div class="map-head"><span id="titleB">Mesh B</span><span class="map-sub" id="subB"></span></div>
-            <div class="axis-tag">Back (Y max)</div>
-            <div class="heatmap" id="mapB"></div>
-            <div class="axis-tag">Front (Y min)</div>
-            <div class="legend-bar"></div>
-            <div class="legend-lbls" id="legB"></div>
-          </div>
-          <div class="map-box">
-            <div class="map-head"><span>Difference (A − B)</span><span class="map-sub" id="subDiff"></span></div>
-            <div class="axis-tag">Back (Y max)</div>
-            <div class="heatmap" id="mapDiff"></div>
-            <div class="axis-tag">Front (Y min)</div>
-            <div class="legend-bar" style="background:linear-gradient(90deg,#1d4ed8,#334155,#ef4444);"></div>
-            <div class="legend-lbls" id="legDiff"></div>
-          </div>
-        </div>
-      </div>
+    button.danger {
+      background: #7f1d1d;
+      border-color: #ef5350;
+      color: #fff;
+    }
 
-      <div id="viewSingle" style="display:none;">
-        <div class="compare-bar">
-          <label>Preview Mesh: <select id="selSingle"></select></label>
-          <span style="font-size:12px;color:var(--muted);">Drag on 3D view to rotate</span>
-        </div>
-        <div class="stats-row" id="singleStats"></div>
-        <div class="maps-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
-          <div class="map-box">
-            <div class="map-head"><span id="titleSingle">2D Heatmap</span><span class="map-sub" id="subSingle"></span></div>
-            <div class="axis-tag">Back (Y max)</div>
-            <div class="heatmap" id="mapSingle"></div>
-            <div class="axis-tag">Front (Y min)</div>
-            <div class="legend-bar"></div>
-            <div class="legend-lbls" id="legSingle"></div>
-          </div>
-          <div class="map-box">
-            <div class="map-head"><span>3D Surface Preview</span><span class="map-sub">Drag to orbit</span></div>
-            <canvas id="canvas3d" class="surf3d" width="520" height="360"></canvas>
-          </div>
-        </div>
-      </div>
+    button.danger:hover {
+      background: #991b1b;
+    }
 
-      <div class="hover-info" id="hoverInfo">Hover any 2D grid cell to inspect exact coordinates &amp; height values.</div>
-    </div>
-  </div>
-</div>
+    button.sm {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
 
-<!-- Naming Modal when a new mesh is captured -->
-<div class="modal-backdrop" id="nameModal">
-  <div class="modal">
-    <h3 id="modalTitle">New Bed Mesh Detected</h3>
-    <p id="modalDesc">Enter a name for this mesh snapshot. The time (HH:MM) is appended automatically.</p>
-    <input id="modalInput" type="text" placeholder="e.g. PLA 60C, After back-right tweak" />
-    <div class="modal-preview" id="modalPreview">Saved as: ...</div>
-    <div class="modal-actions">
-      <button id="modalCancel">Skip</button>
-      <button id="modalConfirm" class="green-main">Save Snapshot</button>
-    </div>
-  </div>
-</div>
+    button.active {
+      background: #1976d2;
+      border-color: #64b5f6;
+    }
 
-<script>
-const DB_NS = "mesh_compare";
-const DB_KEY = "snapshots";
-const LS_KEY = "kobra_s1_mesh_compare_v1";
-const LS_AUTO = "kobra_s1_mesh_autosave_v1";
-const LS_CAM = "kobra_s1_mesh_cam_v1";
-const LS_GRID = "kobra_s1_mesh_grid_v1";
-const LS_TAPS = "kobra_s1_mesh_taps_v1";
-const LS_HOLD = "kobra_s1_mesh_hold_v1";
-const LS_TIMES = "kobra_s1_mesh_times_v1";
+    button.toggle-on {
+      background: #1b5e20;
+      border-color: #4caf50;
+      color: #e8f5e9;
+    }
 
-let liveMesh = null;
-let macroBodies = {};
-let snapshots = [];
-let autoSave = localStorage.getItem(LS_AUTO) !== "false";
-let camOn = localStorage.getItem(LS_CAM) !== "false";
-let camFallbackTimer = null;
-let macroRunning = false;
-let mode = "compare";
-let compare3dMode = "side";
-let selAId = "__live__";
-let selBId = "__live__";
-let selSingleId = "__live__";
-let extra3dIds = [];
+    /* Mainsail-matched macro colors */
+    button.m-primary {
+      background: #1976d2;
+      border-color: #42a5f5;
+      color: #fff;
+    }
 
-// Shared 3D orbit state (synced across ALL 3D canvases — default: Front, Top 45° angle)
-const DEFAULT_ROT_Z = 0;
-const DEFAULT_ROT_X = Math.PI / 4; // 45° top-front elevation
-let rotZ = DEFAULT_ROT_Z;
-let rotX = DEFAULT_ROT_X;
-let dragging = false;
-let lastMouse = null;
+    button.m-primary:hover {
+      background: #1565c0;
+    }
 
-function reset3DAngle() {
-  rotZ = DEFAULT_ROT_Z;
-  rotX = DEFAULT_ROT_X;
-}
+    button.m-success {
+      background: #2e7d32;
+      border-color: #66bb6a;
+      color: #fff;
+    }
 
-// Modal state
-let modalResolver = null;
-let modalTimeStr = "00:00";
-let modalDefaultBase = "Mesh";
+    button.m-success:hover {
+      background: #388e3c;
+    }
 
-const $ = (id) => document.getElementById(id);
+    button.m-warning {
+      background: #e65100;
+      border-color: #ffa726;
+      color: #fff;
+    }
 
-function setPill(cls, txt) {
-  const p = $("storagePill");
-  p.className = "status-pill" + (cls ? " " + cls : "");
-  p.textContent = txt;
-}
+    button.m-warning:hover {
+      background: #ef6c00;
+    }
 
-function updateAutoBtn() {
-  const b = $("btnAutoSave");
-  b.textContent = autoSave ? "Auto-Save New: ON" : "Auto-Save New: OFF";
-  b.classList.toggle("toggle-on", autoSave);
-}
+    button.m-error {
+      background: #c62828;
+      border-color: #ef5350;
+      color: #fff;
+    }
 
-// --- Camera & Light ---
-function applyCamState() {
-  const img = $("camImg");
-  const msg = $("camOffMsg");
-  const btn = $("btnCamToggle");
-  if (camFallbackTimer) { clearInterval(camFallbackTimer); camFallbackTimer = null; }
-  btn.textContent = camOn ? "Live: ON" : "Live: OFF";
-  btn.classList.toggle("toggle-on", camOn);
-  if (camOn) {
-    msg.style.display = "none";
-    img.style.display = "block";
-    img.onerror = () => {
-      // Fallback to 1 FPS snapshot polling if MJPEG stream drops
-      if (!camOn || camFallbackTimer) return;
-      camFallbackTimer = setInterval(() => {
-        if (camOn) img.src = "/webcam/?action=snapshot&t=" + Date.now();
-      }, 1000);
-    };
-    img.src = "/webcam/?action=stream&t=" + Date.now();
-  } else {
-    img.onerror = null;
-    img.src = "";
-    img.style.display = "none";
-    msg.style.display = "block";
-  }
-}
+    button.m-error:hover {
+      background: #d32f2f;
+    }
 
-async function refreshLightStatus() {
-  try {
-    const r = await fetch("/machine/device_power/status?chamber_light");
-    if (!r.ok) return;
-    const d = await r.json();
-    const st = d.result && d.result.chamber_light;
-    const b = $("btnLight");
-    b.textContent = st === "on" ? "Light: ON" : "Light: OFF";
-    b.classList.toggle("toggle-on", st === "on");
-  } catch (_) {}
-}
+    button.m-info {
+      background: #0277bd;
+      border-color: #29b6f6;
+      color: #fff;
+    }
 
-$("btnLight").onclick = async () => {
-  try {
-    await fetch("/machine/device_power/device?device=chamber_light&action=toggle", { method: "POST" });
-    await refreshLightStatus();
-  } catch (_) {}
-};
+    button.m-info:hover {
+      background: #0288d1;
+    }
 
-$("btnCamToggle").onclick = () => {
-  camOn = !camOn;
-  localStorage.setItem(LS_CAM, String(camOn));
-  applyCamState();
-};
+    button.m-secondary {
+      background: #424242;
+      border-color: #757575;
+      color: #fff;
+    }
 
-// --- Macros & Live Temps ---
-let measuredGridTimes = {};
-try { measuredGridTimes = JSON.parse(localStorage.getItem(LS_TIMES) || "{}") || {}; } catch (_) {}
+    button.m-secondary:hover {
+      background: #525252;
+    }
 
-function fmtDuration(totalSec) {
-  const s = Math.max(0, Math.round(totalSec));
-  const m = Math.floor(s / 60);
-  const rem = s % 60;
-  return `${m}:${String(rem).padStart(2, "0")}`;
-}
+    .status-pill {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #262626;
+      color: var(--muted);
+      margin-left: auto;
+    }
 
-function estimateGridSeconds(n, taps) {
-  // Calibrated to Kobra S1 real run: ~34s G28+park + ~2.25s first tap/move + ~1.60s per extra tap (8x8 @ 2 taps = 4:40)
-  const pts = n * n;
-  const perPt = 2.25 + Math.max(0, taps - 1) * 1.60;
-  return Math.round((34 + pts * perPt) / 5) * 5;
-}
+    .status-pill.ok {
+      background: rgba(76, 175, 80, 0.16);
+      color: #81c784;
+    }
 
-function updateGridTimeLabels() {
-  const taps = parseInt($("selProbeTaps").value, 10) || 2;
-  const sel = $("selProbeGrid");
-  for (const opt of sel.options) {
-    if (!opt.value) continue;
-    const n = parseInt(opt.value.split(",")[0], 10);
-    if (!Number.isFinite(n)) continue;
-    const key = `${opt.value}_${taps}`;
-    const realSec = measuredGridTimes[key];
-    const timeTxt = Number.isFinite(realSec) ? fmtDuration(realSec) : ("~" + fmtDuration(estimateGridSeconds(n, taps)));
-    opt.textContent = `${n}×${n} · ${timeTxt}`;
-  }
-}
+    .status-pill.new {
+      background: rgba(33, 150, 243, 0.2);
+      color: #90caf9;
+    }
 
-function updateProbeOptStyles() {
-  $("optGrid").classList.toggle("override", Boolean($("selProbeGrid").value));
-  $("optTaps").classList.toggle("override", Boolean($("selProbeTaps").value));
-  updateGridTimeLabels();
-}
+    .status-pill.busy {
+      background: rgba(255, 179, 0, 0.18);
+      color: #ffd54f;
+    }
 
-function initProbeOptions() {
-  const savedGrid = localStorage.getItem(LS_GRID) || "";
-  const savedTaps = localStorage.getItem(LS_TAPS) || "";
-  if ([...$("selProbeGrid").options].some((o) => o.value === savedGrid)) $("selProbeGrid").value = savedGrid;
-  if ([...$("selProbeTaps").options].some((o) => o.value === savedTaps)) $("selProbeTaps").value = savedTaps;
-  updateProbeOptStyles();
-  $("selProbeGrid").onchange = () => {
-    localStorage.setItem(LS_GRID, $("selProbeGrid").value);
-    updateProbeOptStyles();
-  };
-  $("selProbeTaps").onchange = () => {
-    localStorage.setItem(LS_TAPS, $("selProbeTaps").value);
-    updateProbeOptStyles();
-  };
-}
+    .status-pill.err {
+      background: rgba(239, 83, 80, 0.18);
+      color: #ef9a9a;
+    }
 
-async function fetchMacroBodies() {
-  try {
-    const r = await fetch("/printer/objects/query?configfile");
-    if (!r.ok) return {};
-    const d = await r.json();
-    const cfgSettings = (d.result && d.result.status && d.result.status.configfile && d.result.status.configfile.settings) || {};
-    for (const [k, v] of Object.entries(cfgSettings)) {
-      if (k.startsWith("gcode_macro ") && v && typeof v.gcode === "string") {
-        macroBodies[k.slice("gcode_macro ".length).toLowerCase()] = v.gcode;
+    /* Macros & Controls bar */
+    .macros-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .macros-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+
+    .macros-row.controls-row {
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .macros-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .macros-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      min-width: 66px;
+    }
+
+    .macro-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .macros-bar button.sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    .temps-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .temp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      background: #171717;
+      border: 1px solid #333;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: border-color 0.15s ease;
+    }
+
+    .temp-pill.heating-bed {
+      border-color: rgba(255, 167, 38, 0.55);
+    }
+
+    .temp-pill.heating-noz {
+      border-color: rgba(239, 83, 80, 0.55);
+    }
+
+    .temp-pill strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .temp-sep {
+      color: #555;
+    }
+
+    .temp-input {
+      width: 44px;
+      padding: 2px 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--text);
+      background: #0e0e0e;
+      border: 1px solid #3d3d3d;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .temp-input::-webkit-outer-spin-button,
+    .temp-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .temp-input:hover {
+      border-color: #5a5a5a;
+    }
+
+    .temp-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #141414;
+    }
+
+    .temp-pill.heating-bed .temp-input {
+      color: #ffcc80;
+    }
+
+    .temp-pill.heating-noz .temp-input {
+      color: #ef9a9a;
+    }
+
+    .probe-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      background: #171717;
+      border: 1px solid #333;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: border-color 0.15s ease;
+    }
+
+    .probe-opt.override {
+      border-color: rgba(33, 150, 243, 0.65);
+    }
+
+    .probe-opt select {
+      padding: 2px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #0e0e0e;
+      border: 1px solid #3a3a3a;
+      border-radius: 4px;
+      color: var(--text);
+    }
+
+    .probe-opt.override select {
+      color: #90caf9;
+    }
+
+    .probe-opt.hold-active {
+      border-color: rgba(255, 167, 38, 0.7);
+    }
+
+    .probe-opt.hold-active select {
+      color: #ffcc80;
+    }
+
+    .hold-cd {
+      font-weight: 700;
+      color: #ffcc80;
+      font-variant-numeric: tabular-nums;
+      padding-left: 2px;
+    }
+
+    .ctrl-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 0 2px;
+    }
+
+    .safety-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
       }
     }
-    return cfgSettings;
-  } catch (_) {
-    return {};
-  }
-}
 
-async function runLevelMacro(macroName) {
-  const baseLabel = macroName.replace(/_/g, " ");
-  const grid = $("selProbeGrid").value;
-  const taps = $("selProbeTaps").value;
-  if (!grid && !taps) {
-    return runGcode(macroName, baseLabel);
-  }
-  const key = macroName.toLowerCase();
-  if (!macroBodies[key]) {
-    await fetchMacroBodies();
-  }
-  const body = macroBodies[key];
-  if (!body || !/^\s*BED_MESH_CALIBRATE\b/im.test(body)) {
-    return runGcode(macroName, baseLabel);
-  }
-  const args = [];
-  const tags = [];
-  if (grid) {
-    const n = parseInt(grid.split(",")[0], 10);
-    // Include ROUND_PROBE_COUNT alongside PROBE_COUNT: GoKlipper's Update_config checks
-    // `radius != nil` (even when *radius == 0.0) and reads ROUND_PROBE_COUNT instead of PROBE_COUNT.
-    args.push(`PROBE_COUNT=${grid}`, `ROUND_PROBE_COUNT=${n}`, `ALGORITHM=${n < 4 ? "lagrange" : "bicubic"}`);
-    tags.push(grid.replace(",", "×"));
-  }
-  if (taps) {
-    args.push(`SAMPLES=${taps}`);
-    tags.push(`${taps} ${taps === "1" ? "tap" : "taps"}`);
-  }
-  const patched = body.replace(/^\s*BED_MESH_CALIBRATE\b[^\r\n]*/gim, `BED_MESH_CALIBRATE ${args.join(" ")}`);
-  const hasHeatWait = /\bM190\b|\bM109\b/i.test(body);
-  const benchMeta = (!hasHeatWait && grid) ? { grid, taps: parseInt(taps, 10) || 2 } : null;
-  return runGcode(patched, `${baseLabel} (${tags.join(", ")})`, benchMeta);
-}
-
-async function runGcode(script, labelText, benchMeta = null) {
-  if (macroRunning) return;
-  if (/TURN_OFF_HEATERS|BED_LEVEL/i.test(script)) clearHeaterHold();
-  macroRunning = true;
-  setMacroButtonsDisabled(true);
-  const t0 = Date.now();
-  setPill("busy", `Running ${labelText || script}...`);
-  try {
-    const r = await fetch("/printer/gcode/script", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ script }),
-    });
-    if (!r.ok) {
-      const txt = await r.text();
-      throw new Error(txt || ("HTTP " + r.status));
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    const elapsedSec = Math.round((Date.now() - t0) / 1000);
-    if (benchMeta && elapsedSec >= 20) {
-      measuredGridTimes[`${benchMeta.grid}_${benchMeta.taps}`] = elapsedSec;
-      try { localStorage.setItem(LS_TIMES, JSON.stringify(measuredGridTimes)); } catch (_) {}
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Camera box */
+    .cam-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0d0d0d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cam-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cam-placeholder {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px;
+    }
+
+    .snap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 620px;
+      overflow-y: auto;
+    }
+
+    .snap-item {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .snap-item.sel-a {
+      border-left: 3px solid var(--accent);
+    }
+
+    .snap-item.sel-b {
+      border-right: 3px solid var(--amber);
+    }
+
+    .snap-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .snap-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 4px 0 8px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .snap-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .compare-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .good {
+      color: #4caf50;
+    }
+
+    .bad {
+      color: var(--red);
+    }
+
+    .maps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .maps-3d-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .maps-3d-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .map-box {
+      background: #171717;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .map-head select {
+      padding: 4px 7px;
+      font-size: 12px;
+      max-width: 240px;
+    }
+
+    .map-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .axis-tag {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      margin: 3px 0;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .heatmap {
+      display: grid;
+      gap: 2px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      border-radius: 3px;
+      user-select: none;
+      cursor: crosshair;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    .cell.hover {
+      outline: 2px solid #ffffff;
+      z-index: 2;
+    }
+
+    .hover-info {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-height: 34px;
+    }
+
+    .hover-info strong {
+      color: var(--text);
+    }
+
+    canvas.surf3d {
+      width: 100%;
+      height: 310px;
+      display: block;
+      background: #101010;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas.surf3d:active {
+      cursor: grabbing;
+    }
+
+    canvas.surf3d.tall {
+      height: 420px;
+    }
+
+    .legend-bar {
+      height: 10px;
+      border-radius: 5px;
+      margin-top: 8px;
+      background: linear-gradient(90deg, #1d4ed8, #06b6d4, #22c55e, #eab308, #ef4444);
+    }
+
+    .legend-lbls {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    .section-bar h3 {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* Name modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid #4a4a4a;
+      border-radius: 12px;
+      padding: 18px 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal h3 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+    }
+
+    .modal p {
+      margin: 0 0 12px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .modal input[type="text"] {
+      width: 100%;
+      max-width: none;
+      margin-bottom: 8px;
+    }
+
+    .modal-preview {
+      font-size: 12px;
+      color: #90caf9;
+      margin-bottom: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Bed Mesh Preview &amp; Compare</h1>
+        <div class="sub">Preview-only snapshots stored in Moonraker DB &middot; Macros synced with Mainsail &middot;
+          Never modifies printer firmware &middot; v1.5</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <a class="back" href="/">← Back to Mainsail</a>
+        <button id="btnAutoSave" class="toggle-on">Auto-Save New: ON</button>
+        <button id="btnExport">Export JSON</button>
+        <button id="btnImport">Import JSON</button>
+        <input id="fileImport" type="file" accept=".json" style="display:none;" />
+      </div>
+    </header>
+
+    <div class="bar">
+      <input id="snapName" type="text" placeholder="Optional quick label (HH:MM added automatically)" />
+      <button id="btnSave" class="primary">Save Snapshot Now</button>
+      <span id="liveSummary" style="font-size:12px;color:var(--muted);">Loading live mesh...</span>
+      <span id="storagePill" class="status-pill">Connecting...</span>
+    </div>
+
+    <div class="layout">
+      <div class="sidebar">
+        <!-- Live Camera Panel -->
+        <div class="panel">
+          <h2>
+            <span>Camera</span>
+            <div style="display:flex;gap:6px;">
+              <button id="btnLight" class="sm" title="Toggle chamber light">Light: —</button>
+              <button id="btnCamToggle" class="sm toggle-on">Live: ON</button>
+            </div>
+          </h2>
+          <div class="cam-wrap" id="camWrap">
+            <img id="camImg" alt="Printer Camera" />
+            <div id="camOffMsg" class="cam-placeholder" style="display:none;">Camera paused — click <strong>Live:
+                OFF</strong> to resume.</div>
+          </div>
+        </div>
+
+        <!-- Saved Snapshots Panel -->
+        <div class="panel">
+          <h2>
+            <span>Saved Snapshots (<span id="snapCount">0</span>)</span>
+          </h2>
+          <div class="snap-list" id="snapList"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tabs">
+          <button id="btnRefresh" class="green-main">Add Last Mesh</button>
+          <button id="tabCompare" class="active">Compare 2D + 3D</button>
+          <button id="tabSingle">Single 2D + 3D</button>
+          <label style="margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="chkSharedScale" /> Shared scale (all views)
+          </label>
+        </div>
+
+        <!-- Bed Leveling Macros & Printer Controls Bar -->
+        <div class="macros-bar">
+          <div class="macros-row">
+            <div class="macros-left">
+              <span class="macros-label">Macros</span>
+              <div class="macro-btns" id="macroBtns"><span style="font-size:12px;color:var(--muted);">Loading
+                  macros...</span></div>
+            </div>
+            <div class="temps-strip">
+              <div class="temp-pill" id="pillBed">
+                <span>Bed</span>
+                <strong id="tempBed">—</strong>
+                <span class="temp-sep">/</span>
+                <input id="inpBedTarget" class="temp-input" type="number" min="0" max="120" step="1" value="0"
+                  aria-label="Bed target temperature" title="Bed target °C (0–120, press Enter to set)" />
+                <span>°C</span>
+              </div>
+              <div class="temp-pill" id="pillNoz">
+                <span>Nozzle</span>
+                <strong id="tempNoz">—</strong>
+                <span class="temp-sep">/</span>
+                <input id="inpNozTarget" class="temp-input" type="number" min="0" max="320" step="1" value="0"
+                  aria-label="Nozzle target temperature" title="Nozzle target °C (0–320, press Enter to set)" />
+                <span>°C</span>
+              </div>
+            </div>
+          </div>
+          <div class="macros-row controls-row">
+            <div class="macros-left">
+              <span class="macros-label">Controls</span>
+              <label class="probe-opt" id="optGrid"
+                title="Override BED_MESH_CALIBRATE grid points live (no reboot needed); times auto-update with Taps & real runs">
+                <span>Grid</span>
+                <select id="selProbeGrid">
+                  <option value="">Config default</option>
+                  <option value="3,3">3×3 · ~1:10</option>
+                  <option value="4,4">4×4 · ~1:35</option>
+                  <option value="5,5">5×5 · ~2:10</option>
+                  <option value="6,6">6×6 · ~2:55</option>
+                  <option value="7,7">7×7 · ~3:45</option>
+                  <option value="8,8">8×8 · ~4:40</option>
+                  <option value="9,9">9×9 · ~5:45</option>
+                </select>
+              </label>
+              <label class="probe-opt" id="optTaps" title="Override probe taps per point live (no reboot needed)">
+                <span>Taps</span>
+                <select id="selProbeTaps">
+                  <option value="">Config default</option>
+                  <option value="1">1 tap (Fast)</option>
+                  <option value="2">2 taps</option>
+                  <option value="3">3 taps (Accurate)</option>
+                </select>
+              </label>
+              <label class="probe-opt" id="optHold"
+                title="Keep Bed/Nozzle heated past the printer's 10-min auto-sleep (keep tab open; auto turns off when timer finishes)">
+                <span>Hold</span>
+                <select id="selTempHold">
+                  <option value="0">Off (10m)</option>
+                  <option value="5">5 min</option>
+                  <option value="15">15 min</option>
+                  <option value="30">30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">60 min</option>
+                  <option value="90">90 min</option>
+                  <option value="120">120 min</option>
+                </select>
+                <span id="holdCountdown" class="hold-cd" style="display:none;"></span>
+              </label>
+              <span class="ctrl-sep"></span>
+              <button id="btnMotorsOff" class="sm" title="Send M84 to release stepper locks">Motors Off</button>
+              <button id="btnHeatersOff" class="sm" title="Send TURN_OFF_HEATERS">Heaters Off</button>
+            </div>
+            <div class="safety-btns">
+              <button id="btnEStop" class="sm m-error"
+                title="Immediately halt ANY job/leveling/motors (requires reboot on GoKlipper)">■ EMERGENCY</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="viewCompare">
+          <div class="compare-bar">
+            <label>Mesh A (Latest): <select id="selA"></select></label>
+            <label>Mesh B (Old): <select id="selB"></select></label>
+            <button id="btnSwap" class="sm">Swap A ⇄ B</button>
+          </div>
+          <div class="stats-row" id="compareStats"></div>
+
+          <div class="section-bar">
+            <h3>3D Surface Comparison <span style="font-weight:400;color:var(--muted);font-size:12px;">(drag any 3D view
+                — synced rotation &amp; shared Z scale)</span></h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="btnAdd3d" class="sm green-main">+ Add 3D View</button>
+              <button id="btn3dSide" class="sm active">Side-by-Side 3D</button>
+              <button id="btn3dOverlay" class="sm">Overlay 3D (A + B)</button>
+              <button id="btn3dReset" class="sm" title="Reset 3D perspective to Front, Top 45° view">Front 45°</button>
+            </div>
+          </div>
+
+          <div id="box3dSide" class="maps-3d-grid"></div>
+
+          <div id="box3dOverlay" style="display:none;margin-top:10px;">
+            <div class="map-box">
+              <div class="map-head">
+                <span>3D Overlay — Mesh A (solid blue/cyan) vs Mesh B (solid orange/amber)</span>
+                <span class="map-sub" id="sub3dOverlay">Solid depth-sorted surfaces (whichever is higher shows on
+                  top)</span>
+              </div>
+              <canvas id="canvas3dOverlay" class="surf3d tall" width="960" height="420"></canvas>
+            </div>
+          </div>
+
+          <div class="section-bar" style="margin-top:16px;">
+            <h3>2D Heatmaps &amp; Point-by-Point Difference (A − B)</h3>
+          </div>
+          <div class="maps-grid">
+            <div class="map-box">
+              <div class="map-head"><span id="titleA">Mesh A</span><span class="map-sub" id="subA"></span></div>
+              <div class="axis-tag">Back (Y max)</div>
+              <div class="heatmap" id="mapA"></div>
+              <div class="axis-tag">Front (Y min)</div>
+              <div class="legend-bar"></div>
+              <div class="legend-lbls" id="legA"></div>
+            </div>
+            <div class="map-box">
+              <div class="map-head"><span id="titleB">Mesh B</span><span class="map-sub" id="subB"></span></div>
+              <div class="axis-tag">Back (Y max)</div>
+              <div class="heatmap" id="mapB"></div>
+              <div class="axis-tag">Front (Y min)</div>
+              <div class="legend-bar"></div>
+              <div class="legend-lbls" id="legB"></div>
+            </div>
+            <div class="map-box">
+              <div class="map-head"><span>Difference (A − B)</span><span class="map-sub" id="subDiff"></span></div>
+              <div class="axis-tag">Back (Y max)</div>
+              <div class="heatmap" id="mapDiff"></div>
+              <div class="axis-tag">Front (Y min)</div>
+              <div class="legend-bar" style="background:linear-gradient(90deg,#1d4ed8,#334155,#ef4444);"></div>
+              <div class="legend-lbls" id="legDiff"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="viewSingle" style="display:none;">
+          <div class="compare-bar">
+            <label>Preview Mesh: <select id="selSingle"></select></label>
+            <span style="font-size:12px;color:var(--muted);">Drag on 3D view to rotate</span>
+          </div>
+          <div class="stats-row" id="singleStats"></div>
+          <div class="maps-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+            <div class="map-box">
+              <div class="map-head"><span id="titleSingle">2D Heatmap</span><span class="map-sub" id="subSingle"></span>
+              </div>
+              <div class="axis-tag">Back (Y max)</div>
+              <div class="heatmap" id="mapSingle"></div>
+              <div class="axis-tag">Front (Y min)</div>
+              <div class="legend-bar"></div>
+              <div class="legend-lbls" id="legSingle"></div>
+            </div>
+            <div class="map-box">
+              <div class="map-head"><span>3D Surface Preview</span><span class="map-sub">Drag to orbit</span></div>
+              <canvas id="canvas3d" class="surf3d" width="520" height="360"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="hover-info" id="hoverInfo">Hover any 2D grid cell to inspect exact coordinates &amp; height values.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Naming Modal when a new mesh is captured -->
+  <div class="modal-backdrop" id="nameModal">
+    <div class="modal">
+      <h3 id="modalTitle">New Bed Mesh Detected</h3>
+      <p id="modalDesc">Enter a name for this mesh snapshot. The time (HH:MM) is appended automatically.</p>
+      <input id="modalInput" type="text" placeholder="e.g. PLA 60C, After back-right tweak" />
+      <div class="modal-preview" id="modalPreview">Saved as: ...</div>
+      <div class="modal-actions">
+        <button id="modalCancel">Skip</button>
+        <button id="modalConfirm" class="green-main">Save Snapshot</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_NS = "mesh_compare";
+    const DB_KEY = "snapshots";
+    const LS_KEY = "kobra_s1_mesh_compare_v1";
+    const LS_AUTO = "kobra_s1_mesh_autosave_v1";
+    const LS_CAM = "kobra_s1_mesh_cam_v1";
+    const LS_GRID = "kobra_s1_mesh_grid_v1";
+    const LS_TAPS = "kobra_s1_mesh_taps_v1";
+    const LS_HOLD = "kobra_s1_mesh_hold_v1";
+    const LS_TIMES = "kobra_s1_mesh_times_v1";
+
+    let liveMesh = null;
+    let macroBodies = {};
+    let snapshots = [];
+    let autoSave = localStorage.getItem(LS_AUTO) !== "false";
+    let camOn = localStorage.getItem(LS_CAM) !== "false";
+    let camFallbackTimer = null;
+    let macroRunning = false;
+    let mode = "compare";
+    let compare3dMode = "side";
+    let selAId = "__live__";
+    let selBId = "__live__";
+    let selSingleId = "__live__";
+    let extra3dIds = [];
+
+    // Shared 3D orbit state (synced across ALL 3D canvases — default: Front, Top 45° angle)
+    const DEFAULT_ROT_Z = 0;
+    const DEFAULT_ROT_X = Math.PI / 4; // 45° top-front elevation
+    let rotZ = DEFAULT_ROT_Z;
+    let rotX = DEFAULT_ROT_X;
+    let dragging = false;
+    let lastMouse = null;
+
+    function reset3DAngle() {
+      rotZ = DEFAULT_ROT_Z;
+      rotX = DEFAULT_ROT_X;
+    }
+
+    // Modal state
+    let modalResolver = null;
+    let modalTimeStr = "00:00";
+    let modalDefaultBase = "Mesh";
+
+    const $ = (id) => document.getElementById(id);
+
+    function setPill(cls, txt) {
+      const p = $("storagePill");
+      p.className = "status-pill" + (cls ? " " + cls : "");
+      p.textContent = txt;
+    }
+
+    function updateAutoBtn() {
+      const b = $("btnAutoSave");
+      b.textContent = autoSave ? "Auto-Save New: ON" : "Auto-Save New: OFF";
+      b.classList.toggle("toggle-on", autoSave);
+    }
+
+    // --- Camera & Light ---
+    function applyCamState() {
+      const img = $("camImg");
+      const msg = $("camOffMsg");
+      const btn = $("btnCamToggle");
+      if (camFallbackTimer) { clearInterval(camFallbackTimer); camFallbackTimer = null; }
+      btn.textContent = camOn ? "Live: ON" : "Live: OFF";
+      btn.classList.toggle("toggle-on", camOn);
+      if (camOn) {
+        msg.style.display = "none";
+        img.style.display = "block";
+        img.onerror = () => {
+          // Fallback to 1 FPS snapshot polling if MJPEG stream drops
+          if (!camOn || camFallbackTimer) return;
+          camFallbackTimer = setInterval(() => {
+            if (camOn) img.src = "/webcam/?action=snapshot&t=" + Date.now();
+          }, 1000);
+        };
+        img.src = "/webcam/?action=stream&t=" + Date.now();
+      } else {
+        img.onerror = null;
+        img.src = "";
+        img.style.display = "none";
+        msg.style.display = "block";
+      }
+    }
+
+    async function refreshLightStatus() {
+      try {
+        const r = await fetch("/machine/device_power/status?chamber_light");
+        if (!r.ok) return;
+        const d = await r.json();
+        const st = d.result && d.result.chamber_light;
+        const b = $("btnLight");
+        b.textContent = st === "on" ? "Light: ON" : "Light: OFF";
+        b.classList.toggle("toggle-on", st === "on");
+      } catch (_) { }
+    }
+
+    $("btnLight").onclick = async () => {
+      try {
+        await fetch("/machine/device_power/device?device=chamber_light&action=toggle", { method: "POST" });
+        await refreshLightStatus();
+      } catch (_) { }
+    };
+
+    $("btnCamToggle").onclick = () => {
+      camOn = !camOn;
+      localStorage.setItem(LS_CAM, String(camOn));
+      applyCamState();
+    };
+
+    // --- Macros & Live Temps ---
+    let measuredGridTimes = {};
+    try { measuredGridTimes = JSON.parse(localStorage.getItem(LS_TIMES) || "{}") || {}; } catch (_) { }
+
+    function fmtDuration(totalSec) {
+      const s = Math.max(0, Math.round(totalSec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function estimateGridSeconds(n, taps) {
+      // Calibrated to Kobra S1 real run: ~34s G28+park + ~2.25s first tap/move + ~1.60s per extra tap (8x8 @ 2 taps = 4:40)
+      const pts = n * n;
+      const perPt = 2.25 + Math.max(0, taps - 1) * 1.60;
+      return Math.round((34 + pts * perPt) / 5) * 5;
+    }
+
+    function updateGridTimeLabels() {
+      const taps = parseInt($("selProbeTaps").value, 10) || 2;
+      const sel = $("selProbeGrid");
+      for (const opt of sel.options) {
+        if (!opt.value) continue;
+        const n = parseInt(opt.value.split(",")[0], 10);
+        if (!Number.isFinite(n)) continue;
+        const key = `${opt.value}_${taps}`;
+        const realSec = measuredGridTimes[key];
+        const timeTxt = Number.isFinite(realSec) ? fmtDuration(realSec) : ("~" + fmtDuration(estimateGridSeconds(n, taps)));
+        opt.textContent = `${n}×${n} · ${timeTxt}`;
+      }
+    }
+
+    function updateProbeOptStyles() {
+      $("optGrid").classList.toggle("override", Boolean($("selProbeGrid").value));
+      $("optTaps").classList.toggle("override", Boolean($("selProbeTaps").value));
       updateGridTimeLabels();
     }
-    const timeNote = /LEVEL|MESH/i.test(script) && elapsedSec >= 10 ? ` (${fmtDuration(elapsedSec)})` : "";
-    setPill("ok", `Finished ${labelText || script}${timeNote}`);
-    // If this was a leveling macro, immediately refresh & auto-capture the new mesh
-    if (/LEVEL|MESH/i.test(script)) {
-      await fetchLiveMesh();
-      await autoCaptureIfNew();
-      renderAll();
+
+    function initProbeOptions() {
+      const savedGrid = localStorage.getItem(LS_GRID) || "";
+      const savedTaps = localStorage.getItem(LS_TAPS) || "";
+      if ([...$("selProbeGrid").options].some((o) => o.value === savedGrid)) $("selProbeGrid").value = savedGrid;
+      if ([...$("selProbeTaps").options].some((o) => o.value === savedTaps)) $("selProbeTaps").value = savedTaps;
+      updateProbeOptStyles();
+      $("selProbeGrid").onchange = () => {
+        localStorage.setItem(LS_GRID, $("selProbeGrid").value);
+        updateProbeOptStyles();
+      };
+      $("selProbeTaps").onchange = () => {
+        localStorage.setItem(LS_TAPS, $("selProbeTaps").value);
+        updateProbeOptStyles();
+      };
     }
-  } catch (e) {
-    setPill("err", `Error: ${String(e.message).slice(0, 60)}`);
-  } finally {
-    macroRunning = false;
-    setMacroButtonsDisabled(false);
-  }
-}
 
-function setMacroButtonsDisabled(disabled) {
-  document.querySelectorAll("#macroBtns button, #btnMotorsOff, #btnHeatersOff, #selProbeGrid, #selProbeTaps").forEach((b) => {
-    b.disabled = disabled;
-  });
-}
+    async function fetchMacroBodies() {
+      try {
+        const r = await fetch("/printer/objects/query?configfile");
+        if (!r.ok) return {};
+        const d = await r.json();
+        const cfgSettings = (d.result && d.result.status && d.result.status.configfile && d.result.status.configfile.settings) || {};
+        for (const [k, v] of Object.entries(cfgSettings)) {
+          if (k.startsWith("gcode_macro ") && v && typeof v.gcode === "string") {
+            macroBodies[k.slice("gcode_macro ".length).toLowerCase()] = v.gcode;
+          }
+        }
+        return cfgSettings;
+      } catch (_) {
+        return {};
+      }
+    }
 
-async function loadMacros() {
-  const container = $("macroBtns");
-  const list = [];
-  macroBodies = {};
+    async function runLevelMacro(macroName) {
+      const baseLabel = macroName.replace(/_/g, " ");
+      const grid = $("selProbeGrid").value;
+      const taps = $("selProbeTaps").value;
+      if (!grid && !taps) {
+        return runGcode(macroName, baseLabel);
+      }
+      const key = macroName.toLowerCase();
+      if (!macroBodies[key]) {
+        await fetchMacroBodies();
+      }
+      const body = macroBodies[key];
+      if (!body || !/^\s*BED_MESH_CALIBRATE\b/im.test(body)) {
+        return runGcode(macroName, baseLabel);
+      }
+      const args = [];
+      const tags = [];
+      if (grid) {
+        const n = parseInt(grid.split(",")[0], 10);
+        // Include ROUND_PROBE_COUNT alongside PROBE_COUNT: GoKlipper's Update_config checks
+        // `radius != nil` (even when *radius == 0.0) and reads ROUND_PROBE_COUNT instead of PROBE_COUNT.
+        args.push(`PROBE_COUNT=${grid}`, `ROUND_PROBE_COUNT=${n}`, `ALGORITHM=${n < 4 ? "lagrange" : "bicubic"}`);
+        tags.push(grid.replace(",", "×"));
+      }
+      if (taps) {
+        args.push(`SAMPLES=${taps}`);
+        tags.push(`${taps} ${taps === "1" ? "tap" : "taps"}`);
+      }
+      const patched = body.replace(/^\s*BED_MESH_CALIBRATE\b[^\r\n]*/gim, `BED_MESH_CALIBRATE ${args.join(" ")}`);
+      const hasHeatWait = /\bM190\b|\bM109\b/i.test(body);
+      const benchMeta = (!hasHeatWait && grid) ? { grid, taps: parseInt(taps, 10) || 2 } : null;
+      return runGcode(patched, `${baseLabel} (${tags.join(", ")})`, benchMeta);
+    }
 
-  // Fetch Klipper macro bodies + Mainsail Expert macro groups in parallel
-  const [cfgSettings, msRes] = await Promise.all([
-    fetchMacroBodies(),
-    fetch("/server/database/item?namespace=mainsail&key=macros").catch(() => null),
-  ]);
+    async function runGcode(script, labelText, benchMeta = null) {
+      if (macroRunning) return;
+      if (/TURN_OFF_HEATERS|BED_LEVEL/i.test(script)) clearHeaterHold();
+      macroRunning = true;
+      setMacroButtonsDisabled(true);
+      const t0 = Date.now();
+      setPill("busy", `Running ${labelText || script}...`);
+      try {
+        const r = await fetch("/printer/gcode/script", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ script }),
+        });
+        if (!r.ok) {
+          const txt = await r.text();
+          throw new Error(txt || ("HTTP " + r.status));
+        }
+        const elapsedSec = Math.round((Date.now() - t0) / 1000);
+        if (benchMeta && elapsedSec >= 20) {
+          measuredGridTimes[`${benchMeta.grid}_${benchMeta.taps}`] = elapsedSec;
+          try { localStorage.setItem(LS_TIMES, JSON.stringify(measuredGridTimes)); } catch (_) { }
+          updateGridTimeLabels();
+        }
+        const timeNote = /LEVEL|MESH/i.test(script) && elapsedSec >= 10 ? ` (${fmtDuration(elapsedSec)})` : "";
+        setPill("ok", `Finished ${labelText || script}${timeNote}`);
+        // If this was a leveling macro, immediately refresh & auto-capture the new mesh
+        if (/LEVEL|MESH/i.test(script)) {
+          await fetchLiveMesh();
+          await autoCaptureIfNew();
+          renderAll();
+        }
+      } catch (e) {
+        setPill("err", `Error: ${String(e.message).slice(0, 60)}`);
+      } finally {
+        macroRunning = false;
+        setMacroButtonsDisabled(false);
+      }
+    }
 
-  // 1. Try Mainsail's Expert macro groups (preserves user's exact order & button colors!)
-  try {
-    if (msRes && msRes.ok) {
-      const d = await msRes.json();
-      const groups = (d.result && d.result.value && d.result.value.macrogroups) || {};
-      const gList = Object.values(groups);
-      for (const g of gList) {
-        const ms = (g.macros || []).slice().sort((a, b) => (a.pos || 0) - (b.pos || 0));
-        for (const m of ms) {
-          if (m && m.name) {
-            list.push({ name: m.name, color: m.color || g.color || "primary" });
+    function setMacroButtonsDisabled(disabled) {
+      document.querySelectorAll("#macroBtns button, #btnMotorsOff, #btnHeatersOff, #selProbeGrid, #selProbeTaps").forEach((b) => {
+        b.disabled = disabled;
+      });
+    }
+
+    async function loadMacros() {
+      const container = $("macroBtns");
+      const list = [];
+      macroBodies = {};
+
+      // Fetch Klipper macro bodies + Mainsail Expert macro groups in parallel
+      const [cfgSettings, msRes] = await Promise.all([
+        fetchMacroBodies(),
+        fetch("/server/database/item?namespace=mainsail&key=macros").catch(() => null),
+      ]);
+
+      // 1. Try Mainsail's Expert macro groups (preserves user's exact order & button colors!)
+      try {
+        if (msRes && msRes.ok) {
+          const d = await msRes.json();
+          const groups = (d.result && d.result.value && d.result.value.macrogroups) || {};
+          const gList = Object.values(groups);
+          for (const g of gList) {
+            const ms = (g.macros || []).slice().sort((a, b) => (a.pos || 0) - (b.pos || 0));
+            for (const m of ms) {
+              if (m && m.name) {
+                list.push({ name: m.name, color: m.color || g.color || "primary" });
+              }
+            }
+          }
+        }
+      } catch (_) { }
+
+      // 2. Fallback: discover BED_LEVEL macros directly from Klipper config
+      if (!list.length) {
+        for (const k of Object.keys(cfgSettings).sort()) {
+          if (k.startsWith("gcode_macro ") && /bed_level/i.test(k)) {
+            list.push({ name: k.replace("gcode_macro ", "").toUpperCase(), color: "primary" });
           }
         }
       }
-    }
-  } catch (_) {}
 
-  // 2. Fallback: discover BED_LEVEL macros directly from Klipper config
-  if (!list.length) {
-    for (const k of Object.keys(cfgSettings).sort()) {
-      if (k.startsWith("gcode_macro ") && /bed_level/i.test(k)) {
-        list.push({ name: k.replace("gcode_macro ", "").toUpperCase(), color: "primary" });
+      container.innerHTML = "";
+      if (!list.length) {
+        container.innerHTML = '<span style="font-size:12px;color:var(--muted);">No bed-leveling macros found</span>';
+        return;
+      }
+
+      const validColors = new Set(["primary", "success", "warning", "error", "info", "secondary"]);
+      for (const m of list) {
+        const btn = document.createElement("button");
+        btn.className = "sm " + (validColors.has(m.color) ? ("m-" + m.color) : "m-primary");
+        btn.textContent = m.name.replace(/_/g, " ");
+        btn.title = "Run macro: " + m.name + " (uses selected Grid & Taps below)";
+        btn.onclick = () => runLevelMacro(m.name);
+        container.appendChild(btn);
       }
     }
-  }
 
-  container.innerHTML = "";
-  if (!list.length) {
-    container.innerHTML = '<span style="font-size:12px;color:var(--muted);">No bed-leveling macros found</span>';
-    return;
-  }
+    let lastBedTarget = 0;
+    let lastNozTarget = 0;
+    let bedHoldUntil = 0;
+    let nozHoldUntil = 0;
 
-  const validColors = new Set(["primary", "success", "warning", "error", "info", "secondary"]);
-  for (const m of list) {
-    const btn = document.createElement("button");
-    btn.className = "sm " + (validColors.has(m.color) ? ("m-" + m.color) : "m-primary");
-    btn.textContent = m.name.replace(/_/g, " ");
-    btn.title = "Run macro: " + m.name + " (uses selected Grid & Taps below)";
-    btn.onclick = () => runLevelMacro(m.name);
-    container.appendChild(btn);
-  }
-}
+    // Heater hold timer (keeps targets alive past Kobra S1's 10-min touchscreen SLEEP_MODE, then auto-offs)
+    let heldBedTarget = 0;
+    let heldNozTarget = 0;
+    let holdEndsAt = 0;
+    let lastKeepaliveMs = 0;
 
-let lastBedTarget = 0;
-let lastNozTarget = 0;
-let bedHoldUntil = 0;
-let nozHoldUntil = 0;
+    function getHoldMinutes() {
+      return parseInt($("selTempHold").value, 10) || 0;
+    }
 
-// Heater hold timer (keeps targets alive past Kobra S1's 10-min touchscreen SLEEP_MODE, then auto-offs)
-let heldBedTarget = 0;
-let heldNozTarget = 0;
-let holdEndsAt = 0;
-let lastKeepaliveMs = 0;
+    function clearHeaterHold() {
+      heldBedTarget = 0;
+      heldNozTarget = 0;
+      holdEndsAt = 0;
+      updateHoldUI();
+    }
 
-function getHoldMinutes() {
-  return parseInt($("selTempHold").value, 10) || 0;
-}
-
-function clearHeaterHold() {
-  heldBedTarget = 0;
-  heldNozTarget = 0;
-  holdEndsAt = 0;
-  updateHoldUI();
-}
-
-function updateHoldUI() {
-  const mins = getHoldMinutes();
-  const active = holdEndsAt > Date.now() && (heldBedTarget > 0 || heldNozTarget > 0);
-  const cd = $("holdCountdown");
-  $("optHold").classList.toggle("override", mins > 0 && !active);
-  $("optHold").classList.toggle("hold-active", active);
-  if (active) {
-    const rem = Math.max(0, Math.ceil((holdEndsAt - Date.now()) / 1000));
-    const m = Math.floor(rem / 60);
-    const s = rem % 60;
-    cd.textContent = `${m}:${String(s).padStart(2, "0")}`;
-    cd.style.display = "";
-  } else {
-    cd.style.display = "none";
-  }
-}
-
-function initHoldTimer() {
-  const saved = localStorage.getItem(LS_HOLD) || "0";
-  if ([...$("selTempHold").options].some((o) => o.value === saved)) $("selTempHold").value = saved;
-  updateHoldUI();
-  $("selTempHold").onchange = () => {
-    const mins = getHoldMinutes();
-    localStorage.setItem(LS_HOLD, String(mins));
-    if (mins <= 0) {
-      clearHeaterHold();
-      setPill("ok", "Heater hold off (printer 10m sleep active)");
-    } else {
-      if (lastBedTarget > 0) heldBedTarget = lastBedTarget;
-      if (lastNozTarget > 0) heldNozTarget = lastNozTarget;
-      if (heldBedTarget > 0 || heldNozTarget > 0) {
-        holdEndsAt = Date.now() + mins * 60000;
-        setPill("ok", `Holding heater target for ${mins} min`);
+    function updateHoldUI() {
+      const mins = getHoldMinutes();
+      const active = holdEndsAt > Date.now() && (heldBedTarget > 0 || heldNozTarget > 0);
+      const cd = $("holdCountdown");
+      $("optHold").classList.toggle("override", mins > 0 && !active);
+      $("optHold").classList.toggle("hold-active", active);
+      if (active) {
+        const rem = Math.max(0, Math.ceil((holdEndsAt - Date.now()) / 1000));
+        const m = Math.floor(rem / 60);
+        const s = rem % 60;
+        cd.textContent = `${m}:${String(s).padStart(2, "0")}`;
+        cd.style.display = "";
       } else {
-        holdEndsAt = 0;
-        setPill("ok", `Hold armed (${mins} min) — set Bed or Nozzle temp`);
+        cd.style.display = "none";
+      }
+    }
+
+    function initHoldTimer() {
+      const saved = localStorage.getItem(LS_HOLD) || "0";
+      if ([...$("selTempHold").options].some((o) => o.value === saved)) $("selTempHold").value = saved;
+      updateHoldUI();
+      $("selTempHold").onchange = () => {
+        const mins = getHoldMinutes();
+        localStorage.setItem(LS_HOLD, String(mins));
+        if (mins <= 0) {
+          clearHeaterHold();
+          setPill("ok", "Heater hold off (printer 10m sleep active)");
+        } else {
+          if (lastBedTarget > 0) heldBedTarget = lastBedTarget;
+          if (lastNozTarget > 0) heldNozTarget = lastNozTarget;
+          if (heldBedTarget > 0 || heldNozTarget > 0) {
+            holdEndsAt = Date.now() + mins * 60000;
+            setPill("ok", `Holding heater target for ${mins} min`);
+          } else {
+            holdEndsAt = 0;
+            setPill("ok", `Hold armed (${mins} min) — set Bed or Nozzle temp`);
+          }
+          updateHoldUI();
+        }
+      };
+      setInterval(tickHoldTimer, 1000);
+    }
+
+    async function tickHoldTimer() {
+      if (!holdEndsAt) return;
+      if (Date.now() >= holdEndsAt) {
+        const hadTargets = heldBedTarget > 0 || heldNozTarget > 0;
+        clearHeaterHold();
+        if (hadTargets && !macroRunning) {
+          bedHoldUntil = 0;
+          nozHoldUntil = 0;
+          try {
+            await fetch("/printer/gcode/script", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ script: "TURN_OFF_HEATERS" }),
+            });
+            setPill("ok", "Hold timer ended — heaters turned off");
+            setTimeout(pollTemps, 400);
+          } catch (_) { }
+        }
+        return;
       }
       updateHoldUI();
     }
-  };
-  setInterval(tickHoldTimer, 1000);
-}
 
-async function tickHoldTimer() {
-  if (!holdEndsAt) return;
-  if (Date.now() >= holdEndsAt) {
-    const hadTargets = heldBedTarget > 0 || heldNozTarget > 0;
-    clearHeaterHold();
-    if (hadTargets && !macroRunning) {
+    async function setHeaterTemp(heater, rawVal, maxTemp, label) {
+      const n = Math.round(Number(rawVal));
+      const target = Number.isFinite(n) ? Math.max(0, Math.min(maxTemp, n)) : 0;
+      const isBed = heater === "heater_bed";
+      const inp = $(isBed ? "inpBedTarget" : "inpNozTarget");
+      inp.value = String(target);
+      if (isBed) { lastBedTarget = target; bedHoldUntil = Date.now() + 2500; }
+      else { lastNozTarget = target; nozHoldUntil = Date.now() + 2500; }
+      const mins = getHoldMinutes();
+      if (isBed) heldBedTarget = mins > 0 ? target : 0;
+      else heldNozTarget = mins > 0 ? target : 0;
+      if (mins > 0 && (heldBedTarget > 0 || heldNozTarget > 0)) {
+        holdEndsAt = Date.now() + mins * 60000;
+      } else if (heldBedTarget === 0 && heldNozTarget === 0) {
+        holdEndsAt = 0;
+      }
+      updateHoldUI();
+      $(isBed ? "pillBed" : "pillNoz").classList.toggle(isBed ? "heating-bed" : "heating-noz", target > 0);
+      setPill("busy", target > 0 ? `Setting ${label} → ${target}°C...` : `Turning ${label} off...`);
+      try {
+        const cmd = `SET_HEATER_TEMPERATURE HEATER=${heater} TARGET=${target}`;
+        const r = await fetch("/printer/gcode/script?script=" + encodeURIComponent(cmd), { method: "POST" });
+        if (!r.ok) throw new Error(await r.text() || ("HTTP " + r.status));
+        const holdNote = (target > 0 && mins > 0) ? ` (holding ${mins}m)` : "";
+        setPill("ok", target > 0 ? `${label} target: ${target}°C${holdNote}` : `${label} off`);
+        setTimeout(pollTemps, 400);
+      } catch (e) {
+        if (isBed) bedHoldUntil = 0; else nozHoldUntil = 0;
+        setPill("err", `${label} error: ${String(e.message).slice(0, 50)}`);
+        pollTemps();
+      }
+    }
+
+    function bindTempInput(inputId, heater, maxTemp, label, getLast) {
+      const inp = $(inputId);
+      let escaped = false;
+      inp.addEventListener("focus", () => {
+        escaped = false;
+        inp.select();
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          inp.blur();
+        } else if (e.key === "Escape") {
+          escaped = true;
+          inp.value = String(getLast());
+          inp.blur();
+        }
+      });
+      inp.addEventListener("blur", () => {
+        if (escaped) { escaped = false; return; }
+        const val = Math.round(Number(inp.value));
+        const clamped = Number.isFinite(val) ? Math.max(0, Math.min(maxTemp, val)) : getLast();
+        inp.value = String(clamped);
+        if (clamped !== getLast()) {
+          setHeaterTemp(heater, clamped, maxTemp, label);
+        }
+      });
+    }
+
+    bindTempInput("inpBedTarget", "heater_bed", 120, "Bed", () => lastBedTarget);
+    bindTempInput("inpNozTarget", "extruder", 320, "Nozzle", () => lastNozTarget);
+
+    async function pollTemps() {
+      try {
+        const r = await fetch("/printer/objects/query?heater_bed&extruder");
+        if (!r.ok) return;
+        const st = (await r.json()).result.status;
+        const hb = st.heater_bed || {};
+        const ex = st.extruder || {};
+        const bT = Number.isFinite(hb.temperature) ? hb.temperature.toFixed(1) : "—";
+        const bG = Number.isFinite(hb.target) ? Math.round(hb.target) : 0;
+        const nT = Number.isFinite(ex.temperature) ? ex.temperature.toFixed(1) : "—";
+        const nG = Number.isFinite(ex.target) ? Math.round(ex.target) : 0;
+        $("tempBed").textContent = `${bT}°C`;
+        $("tempNoz").textContent = `${nT}°C`;
+        const now = Date.now();
+        if (document.activeElement !== $("inpBedTarget") && now >= bedHoldUntil) {
+          lastBedTarget = bG;
+          $("inpBedTarget").value = String(bG);
+          $("pillBed").classList.toggle("heating-bed", bG > 0);
+        }
+        if (document.activeElement !== $("inpNozTarget") && now >= nozHoldUntil) {
+          lastNozTarget = nG;
+          $("inpNozTarget").value = String(nG);
+          $("pillNoz").classList.toggle("heating-noz", nG > 0);
+        }
+        // Keep heaters alive if printer's 10-min SLEEP_MODE turned them off while Hold timer is active
+        if (holdEndsAt > now && !macroRunning && now - lastKeepaliveMs > 4000) {
+          const restore = [];
+          if (heldBedTarget > 0 && bG === 0 && now >= bedHoldUntil) {
+            restore.push(`SET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${heldBedTarget}`);
+            bedHoldUntil = now + 3000;
+          }
+          if (heldNozTarget > 0 && nG === 0 && now >= nozHoldUntil) {
+            restore.push(`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${heldNozTarget}`);
+            nozHoldUntil = now + 3000;
+          }
+          if (restore.length) {
+            lastKeepaliveMs = now;
+            fetch("/printer/gcode/script", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ script: restore.join("\n") }),
+            }).catch(() => { });
+          }
+        }
+      } catch (_) { }
+    }
+
+    $("btnMotorsOff").onclick = () => runGcode("M84", "Motors Off");
+    $("btnHeatersOff").onclick = async () => {
+      clearHeaterHold();
       bedHoldUntil = 0;
       nozHoldUntil = 0;
-      try {
-        await fetch("/printer/gcode/script", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ script: "TURN_OFF_HEATERS" }),
-        });
-        setPill("ok", "Hold timer ended — heaters turned off");
-        setTimeout(pollTemps, 400);
-      } catch (_) {}
-    }
-    return;
-  }
-  updateHoldUI();
-}
-
-async function setHeaterTemp(heater, rawVal, maxTemp, label) {
-  const n = Math.round(Number(rawVal));
-  const target = Number.isFinite(n) ? Math.max(0, Math.min(maxTemp, n)) : 0;
-  const isBed = heater === "heater_bed";
-  const inp = $(isBed ? "inpBedTarget" : "inpNozTarget");
-  inp.value = String(target);
-  if (isBed) { lastBedTarget = target; bedHoldUntil = Date.now() + 2500; }
-  else { lastNozTarget = target; nozHoldUntil = Date.now() + 2500; }
-  const mins = getHoldMinutes();
-  if (isBed) heldBedTarget = mins > 0 ? target : 0;
-  else heldNozTarget = mins > 0 ? target : 0;
-  if (mins > 0 && (heldBedTarget > 0 || heldNozTarget > 0)) {
-    holdEndsAt = Date.now() + mins * 60000;
-  } else if (heldBedTarget === 0 && heldNozTarget === 0) {
-    holdEndsAt = 0;
-  }
-  updateHoldUI();
-  $(isBed ? "pillBed" : "pillNoz").classList.toggle(isBed ? "heating-bed" : "heating-noz", target > 0);
-  setPill("busy", target > 0 ? `Setting ${label} → ${target}°C...` : `Turning ${label} off...`);
-  try {
-    const cmd = `SET_HEATER_TEMPERATURE HEATER=${heater} TARGET=${target}`;
-    const r = await fetch("/printer/gcode/script?script=" + encodeURIComponent(cmd), { method: "POST" });
-    if (!r.ok) throw new Error(await r.text() || ("HTTP " + r.status));
-    const holdNote = (target > 0 && mins > 0) ? ` (holding ${mins}m)` : "";
-    setPill("ok", target > 0 ? `${label} target: ${target}°C${holdNote}` : `${label} off`);
-    setTimeout(pollTemps, 400);
-  } catch (e) {
-    if (isBed) bedHoldUntil = 0; else nozHoldUntil = 0;
-    setPill("err", `${label} error: ${String(e.message).slice(0, 50)}`);
-    pollTemps();
-  }
-}
-
-function bindTempInput(inputId, heater, maxTemp, label, getLast) {
-  const inp = $(inputId);
-  let escaped = false;
-  inp.addEventListener("focus", () => {
-    escaped = false;
-    inp.select();
-  });
-  inp.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      inp.blur();
-    } else if (e.key === "Escape") {
-      escaped = true;
-      inp.value = String(getLast());
-      inp.blur();
-    }
-  });
-  inp.addEventListener("blur", () => {
-    if (escaped) { escaped = false; return; }
-    const val = Math.round(Number(inp.value));
-    const clamped = Number.isFinite(val) ? Math.max(0, Math.min(maxTemp, val)) : getLast();
-    inp.value = String(clamped);
-    if (clamped !== getLast()) {
-      setHeaterTemp(heater, clamped, maxTemp, label);
-    }
-  });
-}
-
-bindTempInput("inpBedTarget", "heater_bed", 120, "Bed", () => lastBedTarget);
-bindTempInput("inpNozTarget", "extruder", 320, "Nozzle", () => lastNozTarget);
-
-async function pollTemps() {
-  try {
-    const r = await fetch("/printer/objects/query?heater_bed&extruder");
-    if (!r.ok) return;
-    const st = (await r.json()).result.status;
-    const hb = st.heater_bed || {};
-    const ex = st.extruder || {};
-    const bT = Number.isFinite(hb.temperature) ? hb.temperature.toFixed(1) : "—";
-    const bG = Number.isFinite(hb.target) ? Math.round(hb.target) : 0;
-    const nT = Number.isFinite(ex.temperature) ? ex.temperature.toFixed(1) : "—";
-    const nG = Number.isFinite(ex.target) ? Math.round(ex.target) : 0;
-    $("tempBed").textContent = `${bT}°C`;
-    $("tempNoz").textContent = `${nT}°C`;
-    const now = Date.now();
-    if (document.activeElement !== $("inpBedTarget") && now >= bedHoldUntil) {
-      lastBedTarget = bG;
-      $("inpBedTarget").value = String(bG);
-      $("pillBed").classList.toggle("heating-bed", bG > 0);
-    }
-    if (document.activeElement !== $("inpNozTarget") && now >= nozHoldUntil) {
-      lastNozTarget = nG;
-      $("inpNozTarget").value = String(nG);
-      $("pillNoz").classList.toggle("heating-noz", nG > 0);
-    }
-    // Keep heaters alive if printer's 10-min SLEEP_MODE turned them off while Hold timer is active
-    if (holdEndsAt > now && !macroRunning && now - lastKeepaliveMs > 4000) {
-      const restore = [];
-      if (heldBedTarget > 0 && bG === 0 && now >= bedHoldUntil) {
-        restore.push(`SET_HEATER_TEMPERATURE HEATER=heater_bed TARGET=${heldBedTarget}`);
-        bedHoldUntil = now + 3000;
-      }
-      if (heldNozTarget > 0 && nG === 0 && now >= nozHoldUntil) {
-        restore.push(`SET_HEATER_TEMPERATURE HEATER=extruder TARGET=${heldNozTarget}`);
-        nozHoldUntil = now + 3000;
-      }
-      if (restore.length) {
-        lastKeepaliveMs = now;
-        fetch("/printer/gcode/script", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ script: restore.join("\n") }),
-        }).catch(() => {});
-      }
-    }
-  } catch (_) {}
-}
-
-$("btnMotorsOff").onclick = () => runGcode("M84", "Motors Off");
-$("btnHeatersOff").onclick = async () => {
-  clearHeaterHold();
-  bedHoldUntil = 0;
-  nozHoldUntil = 0;
-  await runGcode("TURN_OFF_HEATERS", "Heaters Off");
-  pollTemps();
-};
-
-$("btnCancelJob").onclick = async () => {
-  if (!confirm("Cancel the active print job?")) return;
-  clearHeaterHold();
-  setPill("busy", "Cancelling print...");
-  try {
-    const r = await fetch("/printer/print/cancel", { method: "POST" });
-    if (!r.ok) throw new Error(await r.text() || ("HTTP " + r.status));
-    setPill("ok", "Print cancelled");
-  } catch (e) {
-    setPill("err", "Cancel failed: " + String(e.message).slice(0, 50));
-  }
-};
-
-$("btnEStop").onclick = async () => {
-  if (!confirm("EMERGENCY STOP: immediately halts ALL motors, heaters, prints & leveling.\n\nNote: On GoKlipper you will need to reboot the printer afterwards. Stop now?")) return;
-  clearHeaterHold();
-  setPill("err", "Sending EMERGENCY STOP...");
-  try {
-    const r = await fetch("/printer/emergency_stop", { method: "POST" });
-    if (!r.ok) throw new Error(await r.text() || ("HTTP " + r.status));
-    setPill("err", "STOPPED — reboot printer to resume");
-  } catch (e) {
-    setPill("err", "E-Stop error: " + String(e.message).slice(0, 50));
-  }
-};
-
-// --- Naming Modal ---
-function formatHHMM(date = new Date()) {
-  return String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0");
-}
-
-function withTimeSuffix(baseName, hhmm) {
-  const clean = (baseName || "").trim() || modalDefaultBase;
-  if (/\(\d{2}:\d{2}\)$/.test(clean)) return clean;
-  return `${clean} (${hhmm})`;
-}
-
-function askSnapshotName(title, desc, defaultBase, hhmm) {
-  return new Promise((resolve) => {
-    modalResolver = resolve;
-    modalTimeStr = hhmm;
-    modalDefaultBase = defaultBase;
-    $("modalTitle").textContent = title;
-    $("modalDesc").textContent = desc;
-    $("modalInput").value = "";
-    $("modalInput").placeholder = `${defaultBase} (leave blank for default)`;
-    $("modalPreview").textContent = "Will save as: " + withTimeSuffix("", hhmm);
-    $("nameModal").classList.add("open");
-    setTimeout(() => $("modalInput").focus(), 30);
-  });
-}
-
-function closeModal(result) {
-  $("nameModal").classList.remove("open");
-  if (modalResolver) {
-    const r = modalResolver;
-    modalResolver = null;
-    r(result);
-  }
-}
-
-$("modalInput").addEventListener("input", () => {
-  $("modalPreview").textContent = "Will save as: " + withTimeSuffix($("modalInput").value, modalTimeStr);
-});
-$("modalInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") closeModal(withTimeSuffix($("modalInput").value, modalTimeStr));
-  if (e.key === "Escape") closeModal(null);
-});
-$("modalConfirm").onclick = () => closeModal(withTimeSuffix($("modalInput").value, modalTimeStr));
-$("modalCancel").onclick = () => closeModal(null);
-
-// --- Mesh Math & Storage ---
-function meshFingerprint(mesh) {
-  if (!mesh || !mesh.matrix || !mesh.matrix.length) return "";
-  const rounded = mesh.matrix.map((row) => row.map((v) => Math.round(v * 10000)));
-  const bMin = (mesh.mesh_min || [0, 0]).map((v) => Math.round(v));
-  const bMax = (mesh.mesh_max || [0, 0]).map((v) => Math.round(v));
-  return JSON.stringify([bMin, bMax, rounded]);
-}
-
-function meshStats(mat) {
-  let min = Infinity, max = -Infinity, sum = 0, cnt = 0;
-  for (const row of mat) {
-    for (const v of row) {
-      if (v < min) min = v;
-      if (v > max) max = v;
-      sum += v;
-      cnt++;
-    }
-  }
-  return { min, max, range: max - min, mean: cnt ? sum / cnt : 0, rows: mat.length, cols: mat[0] ? mat[0].length : 0 };
-}
-
-function fmtMM(v, signed = false) {
-  if (!Number.isFinite(v)) return "—";
-  return (signed && v > 0 ? "+" : "") + v.toFixed(3);
-}
-
-function heightColor(v, minV, maxV) {
-  const span = Math.max(maxV - minV, 0.001);
-  const t = Math.max(0, Math.min(1, (v - minV) / span));
-  const stops = [
-    [29, 78, 216],
-    [6, 182, 212],
-    [34, 197, 94],
-    [234, 179, 8],
-    [239, 68, 68],
-  ];
-  const scaled = t * (stops.length - 1);
-  const idx = Math.min(stops.length - 2, Math.floor(scaled));
-  const f = scaled - idx;
-  const c0 = stops[idx], c1 = stops[idx + 1];
-  const r = Math.round(c0[0] + (c1[0] - c0[0]) * f);
-  const g = Math.round(c0[1] + (c1[1] - c0[1]) * f);
-  const b = Math.round(c0[2] + (c1[2] - c0[2]) * f);
-  return `rgb(${r},${g},${b})`;
-}
-
-function diffColor(v, maxAbs) {
-  const lim = Math.max(maxAbs, 0.01);
-  const t = Math.max(-1, Math.min(1, v / lim));
-  if (t < 0) {
-    const a = -t;
-    return `rgb(${Math.round(51 + (29 - 51) * a)},${Math.round(65 + (78 - 65) * a)},${Math.round(85 + (216 - 85) * a)})`;
-  }
-  const a = t;
-  return `rgb(${Math.round(51 + (239 - 51) * a)},${Math.round(65 + (68 - 65) * a)},${Math.round(85 + (68 - 85) * a)})`;
-}
-
-function sampleBilinear(mesh, x, y) {
-  const mat = mesh.matrix;
-  const rows = mat.length, cols = mat[0].length;
-  const [minX, minY] = mesh.mesh_min;
-  const [maxX, maxY] = mesh.mesh_max;
-  const u = Math.max(0, Math.min(1, (x - minX) / Math.max(maxX - minX, 0.001))) * (cols - 1);
-  const v = Math.max(0, Math.min(1, (y - minY) / Math.max(maxY - minY, 0.001))) * (rows - 1);
-  const c0 = Math.floor(u), c1 = Math.min(cols - 1, c0 + 1);
-  const r0 = Math.floor(v), r1 = Math.min(rows - 1, r0 + 1);
-  const du = u - c0, dv = v - r0;
-  const top = mat[r0][c0] * (1 - du) + mat[r0][c1] * du;
-  const bot = mat[r1][c0] * (1 - du) + mat[r1][c1] * du;
-  return top * (1 - dv) + bot * dv;
-}
-
-function getAllEntries() {
-  if (snapshots.length) return snapshots.slice();
-  return liveMesh ? [liveMesh] : [];
-}
-
-function findEntry(id) {
-  const found = snapshots.find((s) => s.id === id);
-  if (found) return found;
-  if (id === "__live__" && liveMesh) return liveMesh;
-  return snapshots[0] || liveMesh || null;
-}
-
-async function fetchLiveMesh() {
-  try {
-    const r = await fetch("/printer/objects/query?bed_mesh&heater_bed");
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const data = await r.json();
-    const st = data.result.status;
-    const bm = st.bed_mesh || {};
-    const hb = st.heater_bed || {};
-    const mat = bm.probed_matrix;
-    if (!mat || !mat.length) {
-      liveMesh = null;
-      $("liveSummary").textContent = "No active bed mesh loaded on printer.";
-      return;
-    }
-    const s = meshStats(mat);
-    liveMesh = {
-      id: "__live__",
-      name: "Live Printer Mesh (default)",
-      ts: new Date().toISOString(),
-      bedTemp: Math.round((hb.temperature || 0) * 10) / 10,
-      bedTarget: Math.round((hb.target || 0) * 10) / 10,
-      mesh_min: bm.mesh_min || [15, 15],
-      mesh_max: bm.mesh_max || [235, 235],
-      matrix: mat,
+      await runGcode("TURN_OFF_HEATERS", "Heaters Off");
+      pollTemps();
     };
-    $("liveSummary").textContent =
-      `Live: ${s.cols}×${s.rows} · Range ${s.range.toFixed(3)} mm (${fmtMM(s.min)} to ${fmtMM(s.max, true)}) · Bed ${liveMesh.bedTemp}°C`;
-  } catch (e) {
-    $("liveSummary").textContent = "Could not fetch live mesh: " + e.message;
-  }
-}
 
-async function loadSnapshots() {
-  try {
-    const r = await fetch(`/server/database/item?namespace=${DB_NS}&key=${DB_KEY}`);
-    if (r.ok) {
-      const d = await r.json();
-      snapshots = Array.isArray(d.result && d.result.value) ? d.result.value : [];
-      setPill("ok", "Moonraker DB synced");
-      return;
-    }
-    if (r.status === 404) {
-      snapshots = [];
-      setPill("ok", "Moonraker DB ready");
-      return;
-    }
-    throw new Error("HTTP " + r.status);
-  } catch (e) {
-    try { snapshots = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch (_) { snapshots = []; }
-    setPill("", "Local browser storage");
-  }
-}
+    $("btnEStop").onclick = async () => {
+      if (!confirm("EMERGENCY STOP: immediately halts ALL motors, heaters, prints & leveling.\n\nNote: On GoKlipper you will need to reboot the printer afterwards. Stop now?")) return;
+      clearHeaterHold();
+      setPill("err", "Sending EMERGENCY STOP...");
+      try {
+        const r = await fetch("/printer/emergency_stop", { method: "POST" });
+        if (!r.ok) throw new Error(await r.text() || ("HTTP " + r.status));
+        setPill("err", "STOPPED — reboot printer to resume");
+      } catch (e) {
+        setPill("err", "E-Stop error: " + String(e.message).slice(0, 50));
+      }
+    };
 
-async function persistSnapshots(pillText = "Saved to printer DB", pillCls = "ok") {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(snapshots)); } catch (_) {}
-  try {
-    const r = await fetch("/server/database/item", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ namespace: DB_NS, key: DB_KEY, value: snapshots }),
+    // --- Naming Modal ---
+    function formatHHMM(date = new Date()) {
+      return String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0");
+    }
+
+    function withTimeSuffix(baseName, hhmm) {
+      const clean = (baseName || "").trim() || modalDefaultBase;
+      if (/\(\d{2}:\d{2}\)$/.test(clean)) return clean;
+      return `${clean} (${hhmm})`;
+    }
+
+    function askSnapshotName(title, desc, defaultBase, hhmm) {
+      return new Promise((resolve) => {
+        modalResolver = resolve;
+        modalTimeStr = hhmm;
+        modalDefaultBase = defaultBase;
+        $("modalTitle").textContent = title;
+        $("modalDesc").textContent = desc;
+        $("modalInput").value = "";
+        $("modalInput").placeholder = `${defaultBase} (leave blank for default)`;
+        $("modalPreview").textContent = "Will save as: " + withTimeSuffix("", hhmm);
+        $("nameModal").classList.add("open");
+        setTimeout(() => $("modalInput").focus(), 30);
+      });
+    }
+
+    function closeModal(result) {
+      $("nameModal").classList.remove("open");
+      if (modalResolver) {
+        const r = modalResolver;
+        modalResolver = null;
+        r(result);
+      }
+    }
+
+    $("modalInput").addEventListener("input", () => {
+      $("modalPreview").textContent = "Will save as: " + withTimeSuffix($("modalInput").value, modalTimeStr);
     });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    setPill(pillCls, pillText);
-  } catch (e) {
-    setPill("err", "DB save failed (kept locally)");
-  }
-}
+    $("modalInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") closeModal(withTimeSuffix($("modalInput").value, modalTimeStr));
+      if (e.key === "Escape") closeModal(null);
+    });
+    $("modalConfirm").onclick = () => closeModal(withTimeSuffix($("modalInput").value, modalTimeStr));
+    $("modalCancel").onclick = () => closeModal(null);
 
-async function saveNewSnapshotWithLabel(finalLabel, pillText, pillCls) {
-  const now = new Date();
-  const snap = {
-    id: "snap_" + Date.now(),
-    fp: meshFingerprint(liveMesh),
-    name: finalLabel,
-    ts: now.toISOString(),
-    bedTemp: liveMesh.bedTemp,
-    bedTarget: liveMesh.bedTarget,
-    mesh_min: liveMesh.mesh_min.slice(),
-    mesh_max: liveMesh.mesh_max.slice(),
-    matrix: liveMesh.matrix.map((row) => row.slice()),
-  };
-  snapshots.unshift(snap);
-  selAId = snap.id;
-  selBId = snapshots.length >= 2 ? snapshots[1].id : snap.id;
-  selSingleId = snap.id;
-  reset3DAngle();
-  await persistSnapshots(pillText, pillCls);
-  return snap;
-}
+    // --- Mesh Math & Storage ---
+    function meshFingerprint(mesh) {
+      if (!mesh || !mesh.matrix || !mesh.matrix.length) return "";
+      const rounded = mesh.matrix.map((row) => row.map((v) => Math.round(v * 10000)));
+      const bMin = (mesh.mesh_min || [0, 0]).map((v) => Math.round(v));
+      const bMax = (mesh.mesh_max || [0, 0]).map((v) => Math.round(v));
+      return JSON.stringify([bMin, bMax, rounded]);
+    }
 
-async function autoCaptureIfNew(force = false) {
-  if ((!autoSave && !force) || !liveMesh) return false;
-  const liveFp = meshFingerprint(liveMesh);
-  if (!liveFp) return false;
-  const exists = snapshots.some((s) => (s.fp || meshFingerprint(s)) === liveFp);
-  if (exists) {
-    setPill("ok", "Live mesh already saved");
-    return false;
-  }
-  const st = meshStats(liveMesh.matrix);
-  const hhmm = formatHHMM(new Date());
-  const defaultBase = `Mesh ${st.cols}×${st.rows} · ${liveMesh.bedTemp}°C`;
-  const desc = `Detected new ${st.cols}×${st.rows} mesh (Range ${st.range.toFixed(3)} mm, Bed ${liveMesh.bedTemp}°C). Enter a name — (${hhmm}) is added automatically.`;
-  const chosen = await askSnapshotName("New Bed Mesh Detected", desc, defaultBase, hhmm);
-  if (!chosen) {
-    setPill("", "New mesh skipped");
-    return false;
-  }
-  await saveNewSnapshotWithLabel(chosen, "Saved new mesh!", "new");
-  return true;
-}
+    function meshStats(mat) {
+      let min = Infinity, max = -Infinity, sum = 0, cnt = 0;
+      for (const row of mat) {
+        for (const v of row) {
+          if (v < min) min = v;
+          if (v > max) max = v;
+          sum += v;
+          cnt++;
+        }
+      }
+      return { min, max, range: max - min, mean: cnt ? sum / cnt : 0, rows: mat.length, cols: mat[0] ? mat[0].length : 0 };
+    }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
+    function fmtMM(v, signed = false) {
+      if (!Number.isFinite(v)) return "—";
+      return (signed && v > 0 ? "+" : "") + v.toFixed(3);
+    }
 
-function populateSelectOptions(sel, selectedId) {
-  const entries = getAllEntries();
-  sel.innerHTML = "";
-  for (const e of entries) {
-    const st = meshStats(e.matrix);
-    const opt = document.createElement("option");
-    opt.value = e.id;
-    opt.textContent = `${e.name} (${st.cols}×${st.rows}, ${st.range.toFixed(3)} mm, ${e.bedTemp ?? "?"}°C)`;
-    sel.appendChild(opt);
-  }
-  if (findEntry(selectedId)) sel.value = selectedId;
-}
+    function heightColor(v, minV, maxV) {
+      const span = Math.max(maxV - minV, 0.001);
+      const t = Math.max(0, Math.min(1, (v - minV) / span));
+      const stops = [
+        [29, 78, 216],
+        [6, 182, 212],
+        [34, 197, 94],
+        [234, 179, 8],
+        [239, 68, 68],
+      ];
+      const scaled = t * (stops.length - 1);
+      const idx = Math.min(stops.length - 2, Math.floor(scaled));
+      const f = scaled - idx;
+      const c0 = stops[idx], c1 = stops[idx + 1];
+      const r = Math.round(c0[0] + (c1[0] - c0[0]) * f);
+      const g = Math.round(c0[1] + (c1[1] - c0[1]) * f);
+      const b = Math.round(c0[2] + (c1[2] - c0[2]) * f);
+      return `rgb(${r},${g},${b})`;
+    }
 
-function renderListAndSelects() {
-  const entries = getAllEntries();
-  const validIds = new Set(entries.map((e) => e.id));
-  $("snapCount").textContent = String(snapshots.length);
+    function diffColor(v, maxAbs) {
+      const lim = Math.max(maxAbs, 0.01);
+      const t = Math.max(-1, Math.min(1, v / lim));
+      if (t < 0) {
+        const a = -t;
+        return `rgb(${Math.round(51 + (29 - 51) * a)},${Math.round(65 + (78 - 65) * a)},${Math.round(85 + (216 - 85) * a)})`;
+      }
+      const a = t;
+      return `rgb(${Math.round(51 + (239 - 51) * a)},${Math.round(65 + (68 - 65) * a)},${Math.round(85 + (68 - 85) * a)})`;
+    }
 
-  if (!validIds.has(selAId)) selAId = entries[0] ? entries[0].id : "";
-  if (!validIds.has(selBId)) selBId = entries[1] ? entries[1].id : (entries[0] ? entries[0].id : "");
-  if (!validIds.has(selSingleId)) selSingleId = entries[0] ? entries[0].id : "";
+    function sampleBilinear(mesh, x, y) {
+      const mat = mesh.matrix;
+      const rows = mat.length, cols = mat[0].length;
+      const [minX, minY] = mesh.mesh_min;
+      const [maxX, maxY] = mesh.mesh_max;
+      const u = Math.max(0, Math.min(1, (x - minX) / Math.max(maxX - minX, 0.001))) * (cols - 1);
+      const v = Math.max(0, Math.min(1, (y - minY) / Math.max(maxY - minY, 0.001))) * (rows - 1);
+      const c0 = Math.floor(u), c1 = Math.min(cols - 1, c0 + 1);
+      const r0 = Math.floor(v), r1 = Math.min(rows - 1, r0 + 1);
+      const du = u - c0, dv = v - r0;
+      const top = mat[r0][c0] * (1 - du) + mat[r0][c1] * du;
+      const bot = mat[r1][c0] * (1 - du) + mat[r1][c1] * du;
+      return top * (1 - dv) + bot * dv;
+    }
 
-  populateSelectOptions($("selA"), selAId);
-  populateSelectOptions($("selB"), selBId);
-  populateSelectOptions($("selSingle"), selSingleId);
+    function getAllEntries() {
+      if (snapshots.length) return snapshots.slice();
+      return liveMesh ? [liveMesh] : [];
+    }
 
-  const listEl = $("snapList");
-  listEl.innerHTML = "";
-  if (!snapshots.length) {
-    listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 4px;">No saved snapshots yet — click <strong>Add Last Mesh</strong> to save the current bed mesh.</div>';
-    return;
-  }
-  for (const e of snapshots) {
-    const st = meshStats(e.matrix);
-    const div = document.createElement("div");
-    div.className = "snap-item" + (e.id === selAId ? " sel-a" : "") + (e.id === selBId ? " sel-b" : "");
-    const dateTxt = new Date(e.ts).toLocaleString();
-    div.innerHTML = `
+    function findEntry(id) {
+      const found = snapshots.find((s) => s.id === id);
+      if (found) return found;
+      if (id === "__live__" && liveMesh) return liveMesh;
+      return snapshots[0] || liveMesh || null;
+    }
+
+    async function fetchLiveMesh() {
+      try {
+        const r = await fetch("/printer/objects/query?bed_mesh&heater_bed");
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const data = await r.json();
+        const st = data.result.status;
+        const bm = st.bed_mesh || {};
+        const hb = st.heater_bed || {};
+        const mat = bm.probed_matrix;
+        if (!mat || !mat.length) {
+          liveMesh = null;
+          $("liveSummary").textContent = "No active bed mesh loaded on printer.";
+          return;
+        }
+        const s = meshStats(mat);
+        liveMesh = {
+          id: "__live__",
+          name: "Live Printer Mesh (default)",
+          ts: new Date().toISOString(),
+          bedTemp: Math.round((hb.temperature || 0) * 10) / 10,
+          bedTarget: Math.round((hb.target || 0) * 10) / 10,
+          mesh_min: bm.mesh_min || [15, 15],
+          mesh_max: bm.mesh_max || [235, 235],
+          matrix: mat,
+        };
+        $("liveSummary").textContent =
+          `Live: ${s.cols}×${s.rows} · Range ${s.range.toFixed(3)} mm (${fmtMM(s.min)} to ${fmtMM(s.max, true)}) · Bed ${liveMesh.bedTemp}°C`;
+      } catch (e) {
+        $("liveSummary").textContent = "Could not fetch live mesh: " + e.message;
+      }
+    }
+
+    async function loadSnapshots() {
+      try {
+        const r = await fetch(`/server/database/item?namespace=${DB_NS}&key=${DB_KEY}`);
+        if (r.ok) {
+          const d = await r.json();
+          snapshots = Array.isArray(d.result && d.result.value) ? d.result.value : [];
+          setPill("ok", "Moonraker DB synced");
+          return;
+        }
+        if (r.status === 404) {
+          snapshots = [];
+          setPill("ok", "Moonraker DB ready");
+          return;
+        }
+        throw new Error("HTTP " + r.status);
+      } catch (e) {
+        try { snapshots = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch (_) { snapshots = []; }
+        setPill("", "Local browser storage");
+      }
+    }
+
+    async function persistSnapshots(pillText = "Saved to printer DB", pillCls = "ok") {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(snapshots)); } catch (_) { }
+      try {
+        const r = await fetch("/server/database/item", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ namespace: DB_NS, key: DB_KEY, value: snapshots }),
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        setPill(pillCls, pillText);
+      } catch (e) {
+        setPill("err", "DB save failed (kept locally)");
+      }
+    }
+
+    async function saveNewSnapshotWithLabel(finalLabel, pillText, pillCls) {
+      const now = new Date();
+      const snap = {
+        id: "snap_" + Date.now(),
+        fp: meshFingerprint(liveMesh),
+        name: finalLabel,
+        ts: now.toISOString(),
+        bedTemp: liveMesh.bedTemp,
+        bedTarget: liveMesh.bedTarget,
+        mesh_min: liveMesh.mesh_min.slice(),
+        mesh_max: liveMesh.mesh_max.slice(),
+        matrix: liveMesh.matrix.map((row) => row.slice()),
+      };
+      snapshots.unshift(snap);
+      selAId = snap.id;
+      selBId = snapshots.length >= 2 ? snapshots[1].id : snap.id;
+      selSingleId = snap.id;
+      reset3DAngle();
+      await persistSnapshots(pillText, pillCls);
+      return snap;
+    }
+
+    async function autoCaptureIfNew(force = false) {
+      if ((!autoSave && !force) || !liveMesh) return false;
+      const liveFp = meshFingerprint(liveMesh);
+      if (!liveFp) return false;
+      const exists = snapshots.some((s) => (s.fp || meshFingerprint(s)) === liveFp);
+      if (exists) {
+        setPill("ok", "Live mesh already saved");
+        return false;
+      }
+      const st = meshStats(liveMesh.matrix);
+      const hhmm = formatHHMM(new Date());
+      const defaultBase = `Mesh ${st.cols}×${st.rows} · ${liveMesh.bedTemp}°C`;
+      const desc = `Detected new ${st.cols}×${st.rows} mesh (Range ${st.range.toFixed(3)} mm, Bed ${liveMesh.bedTemp}°C). Enter a name — (${hhmm}) is added automatically.`;
+      const chosen = await askSnapshotName("New Bed Mesh Detected", desc, defaultBase, hhmm);
+      if (!chosen) {
+        setPill("", "New mesh skipped");
+        return false;
+      }
+      await saveNewSnapshotWithLabel(chosen, "Saved new mesh!", "new");
+      return true;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function populateSelectOptions(sel, selectedId) {
+      const entries = getAllEntries();
+      sel.innerHTML = "";
+      for (const e of entries) {
+        const st = meshStats(e.matrix);
+        const opt = document.createElement("option");
+        opt.value = e.id;
+        opt.textContent = `${e.name} (${st.cols}×${st.rows}, ${st.range.toFixed(3)} mm, ${e.bedTemp ?? "?"}°C)`;
+        sel.appendChild(opt);
+      }
+      if (findEntry(selectedId)) sel.value = selectedId;
+    }
+
+    function renderListAndSelects() {
+      const entries = getAllEntries();
+      const validIds = new Set(entries.map((e) => e.id));
+      $("snapCount").textContent = String(snapshots.length);
+
+      if (!validIds.has(selAId)) selAId = entries[0] ? entries[0].id : "";
+      if (!validIds.has(selBId)) selBId = entries[1] ? entries[1].id : (entries[0] ? entries[0].id : "");
+      if (!validIds.has(selSingleId)) selSingleId = entries[0] ? entries[0].id : "";
+
+      populateSelectOptions($("selA"), selAId);
+      populateSelectOptions($("selB"), selBId);
+      populateSelectOptions($("selSingle"), selSingleId);
+
+      const listEl = $("snapList");
+      listEl.innerHTML = "";
+      if (!snapshots.length) {
+        listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 4px;">No saved snapshots yet — click <strong>Add Last Mesh</strong> to save the current bed mesh.</div>';
+        return;
+      }
+      for (const e of snapshots) {
+        const st = meshStats(e.matrix);
+        const div = document.createElement("div");
+        div.className = "snap-item" + (e.id === selAId ? " sel-a" : "") + (e.id === selBId ? " sel-b" : "");
+        const dateTxt = new Date(e.ts).toLocaleString();
+        div.innerHTML = `
       <div class="snap-title">
         <span>${escapeHtml(e.name)}</span>
         <span style="color:#64b5f6;font-variant-numeric:tabular-nums;">${st.range.toFixed(3)} mm</span>
@@ -1570,415 +1907,415 @@ function renderListAndSelects() {
         <button class="sm danger" data-act="del">Del</button>
       </div>
     `;
-    div.querySelector('[data-act="setA"]').onclick = () => { selAId = e.id; setMode("compare"); renderAll(); };
-    div.querySelector('[data-act="setB"]').onclick = () => { selBId = e.id; setMode("compare"); renderAll(); };
-    div.querySelector('[data-act="add3d"]').onclick = () => {
-      extra3dIds.push(e.id);
-      reset3DAngle();
-      setMode("compare");
-      setCompare3dMode("side");
-      renderAll();
-    };
-    div.querySelector('[data-act="view"]').onclick = () => { selSingleId = e.id; setMode("single"); renderAll(); };
-    div.querySelector('[data-act="rename"]').onclick = async () => {
-      const n = prompt("New name for snapshot:", e.name);
-      if (n && n.trim()) {
-        e.name = n.trim();
-        await persistSnapshots();
-        renderAll();
-      }
-    };
-    div.querySelector('[data-act="del"]').onclick = async () => {
-      if (!confirm(`Delete snapshot "${e.name}"?`)) return;
-      snapshots = snapshots.filter((x) => x.id !== e.id);
-      extra3dIds = extra3dIds.filter((id) => id !== e.id);
-      await persistSnapshots();
-      renderAll();
-    };
-    listEl.appendChild(div);
-  }
-}
-
-function coordFor(mesh, r, c) {
-  const rows = mesh.matrix.length, cols = mesh.matrix[0].length;
-  const x = mesh.mesh_min[0] + (cols > 1 ? (c / (cols - 1)) * (mesh.mesh_max[0] - mesh.mesh_min[0]) : 0);
-  const y = mesh.mesh_min[1] + (rows > 1 ? (r / (rows - 1)) * (mesh.mesh_max[1] - mesh.mesh_min[1]) : 0);
-  return { x, y };
-}
-
-function renderHeatmap(el, mesh, minV, maxV, isDiff, onHover) {
-  const mat = mesh.matrix;
-  const rows = mat.length, cols = mat[0].length;
-  el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-  el.innerHTML = "";
-  const maxAbs = Math.max(Math.abs(minV), Math.abs(maxV));
-  for (let r = rows - 1; r >= 0; r--) {
-    for (let c = 0; c < cols; c++) {
-      const v = mat[r][c];
-      const cell = document.createElement("div");
-      cell.className = "cell";
-      cell.dataset.r = r;
-      cell.dataset.c = c;
-      cell.style.background = isDiff ? diffColor(v, maxAbs) : heightColor(v, minV, maxV);
-      cell.textContent = (isDiff && v > 0 ? "+" : "") + v.toFixed(2);
-      cell.onmouseenter = () => onHover(r, c);
-      cell.onmouseleave = () => onHover(-1, -1);
-      el.appendChild(cell);
-    }
-  }
-}
-
-function highlightCell(r, c) {
-  document.querySelectorAll(".cell.hover").forEach((el) => el.classList.remove("hover"));
-  if (r < 0 || c < 0) return;
-  document.querySelectorAll(`.cell[data-r="${r}"][data-c="${c}"]`).forEach((el) => el.classList.add("hover"));
-}
-
-function bindOrbitDrag(cv) {
-  cv.addEventListener("pointerdown", (e) => {
-    dragging = true;
-    lastMouse = { x: e.clientX, y: e.clientY };
-    cv.setPointerCapture(e.pointerId);
-  });
-  cv.addEventListener("pointerup", () => { dragging = false; });
-  cv.addEventListener("pointercancel", () => { dragging = false; });
-  cv.addEventListener("pointermove", (e) => {
-    if (!dragging || !lastMouse) return;
-    rotZ += (e.clientX - lastMouse.x) * 0.01;
-    rotX = Math.max(-1.55, Math.min(1.55, rotX + (e.clientY - lastMouse.y) * 0.01));
-    lastMouse = { x: e.clientX, y: e.clientY };
-    redraw3DActive();
-  });
-}
-
-function draw3DSurface(canvas, mesh, scaleOpts = null) {
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  if (!mesh) return;
-
-  const mat = mesh.matrix;
-  const rows = mat.length, cols = mat[0].length;
-  const st = meshStats(mat);
-  const minV = scaleOpts ? scaleOpts.minV : st.min;
-  const maxV = scaleOpts ? scaleOpts.maxV : st.max;
-  const refZ = scaleOpts ? scaleOpts.refZ : st.mean;
-  const span = Math.max(maxV - minV, 0.05);
-  const zScale = 0.52 / span;
-  const scaleXY = Math.min(w, h) * 0.78;
-
-  const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
-  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-
-  function proj(r, c, z) {
-    const x0 = (cols > 1 ? c / (cols - 1) : 0.5) - 0.5;
-    const y0 = (rows > 1 ? r / (rows - 1) : 0.5) - 0.5;
-    const z0 = (z - refZ) * zScale;
-    const x1 = x0 * cosZ - y0 * sinZ;
-    const y1 = x0 * sinZ + y0 * cosZ;
-    const camY = z0 * cosX + y1 * sinX;
-    const camZ = -y1 * cosX + z0 * sinX;
-    const persp = 2.6 / (2.6 - camZ * 0.65);
-    return {
-      sx: w * 0.5 + x1 * scaleXY * persp,
-      sy: h * 0.54 - camY * (scaleXY * 0.92) * persp,
-      depth: camZ,
-    };
-  }
-
-  const quads = [];
-  for (let r = 0; r < rows - 1; r++) {
-    for (let c = 0; c < cols - 1; c++) {
-      const z00 = mat[r][c], z10 = mat[r][c + 1], z11 = mat[r + 1][c + 1], z01 = mat[r + 1][c];
-      const p00 = proj(r, c, z00), p10 = proj(r, c + 1, z10), p11 = proj(r + 1, c + 1, z11), p01 = proj(r + 1, c, z01);
-      quads.push({
-        pts: [p00, p10, p11, p01],
-        avgZ: (z00 + z10 + z11 + z01) / 4,
-        depth: (p00.depth + p10.depth + p11.depth + p01.depth) / 4,
-      });
-    }
-  }
-  quads.sort((a, b) => a.depth - b.depth);
-
-  for (const q of quads) {
-    ctx.beginPath();
-    ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
-    ctx.lineTo(q.pts[1].sx, q.pts[1].sy);
-    ctx.lineTo(q.pts[2].sx, q.pts[2].sy);
-    ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
-    ctx.closePath();
-    ctx.fillStyle = heightColor(q.avgZ, minV, maxV);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(0,0,0,0.45)";
-    ctx.lineWidth = 0.9;
-    ctx.stroke();
-  }
-
-  const pf = proj(0, (cols - 1) / 2, minV);
-  const pb = proj(rows - 1, (cols - 1) / 2, minV);
-  const pl = proj((rows - 1) / 2, 0, minV);
-  const pr = proj((rows - 1) / 2, cols - 1, minV);
-  ctx.fillStyle = "#d4d4d4";
-  ctx.font = "bold 11px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("FRONT", pf.sx, Math.min(h - 6, pf.sy + 18));
-  ctx.fillText("BACK", pb.sx, Math.max(14, pb.sy - 8));
-  ctx.fillStyle = "#9e9e9e";
-  ctx.fillText("L", Math.max(10, pl.sx - 12), pl.sy + 4);
-  ctx.fillText("R", Math.min(w - 10, pr.sx + 12), pr.sy + 4);
-  ctx.textAlign = "left";
-}
-
-function draw3DOverlay(canvas, meshA, meshB, minV, maxV) {
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  if (!meshA || !meshB) return;
-
-  const matB = meshB.matrix;
-  const rows = matB.length, cols = matB[0].length;
-  const sameGrid = meshA.matrix.length === rows && meshA.matrix[0].length === cols;
-  const refZ = (minV + maxV) / 2;
-  const span = Math.max(maxV - minV, 0.05);
-  const zScale = 0.52 / span;
-  const scaleXY = Math.min(w * 0.72, h * 0.84);
-
-  const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
-  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-
-  function proj(rf, cf, z) {
-    const x0 = (cols > 1 ? cf / (cols - 1) : 0.5) - 0.5;
-    const y0 = (rows > 1 ? rf / (rows - 1) : 0.5) - 0.5;
-    const z0 = (z - refZ) * zScale;
-    const x1 = x0 * cosZ - y0 * sinZ;
-    const y1 = x0 * sinZ + y0 * cosZ;
-    const camY = z0 * cosX + y1 * sinX;
-    const camZ = -y1 * cosX + z0 * sinX;
-    const persp = 2.6 / (2.6 - camZ * 0.65);
-    return {
-      sx: w * 0.5 + x1 * scaleXY * persp,
-      sy: h * 0.54 - camY * (scaleXY * 0.85) * persp,
-      depth: camZ,
-    };
-  }
-
-  const matA = [];
-  for (let r = 0; r < rows; r++) {
-    const row = [];
-    for (let c = 0; c < cols; c++) {
-      if (sameGrid) row.push(meshA.matrix[r][c]);
-      else {
-        const pt = coordFor(meshB, r, c);
-        row.push(sampleBilinear(meshA, pt.x, pt.y));
-      }
-    }
-    matA.push(row);
-  }
-
-  const SUB = 2;
-  const quads = [];
-  function pushSurface(mat, isB) {
-    for (let r = 0; r < rows - 1; r++) {
-      for (let c = 0; c < cols - 1; c++) {
-        const z00 = mat[r][c], z10 = mat[r][c + 1], z11 = mat[r + 1][c + 1], z01 = mat[r + 1][c];
-        const interp = (u, v) =>
-          (z00 * (1 - u) + z10 * u) * (1 - v) + (z01 * (1 - u) + z11 * u) * v;
-        for (let sr = 0; sr < SUB; sr++) {
-          for (let sc = 0; sc < SUB; sc++) {
-            const u0 = sc / SUB, u1 = (sc + 1) / SUB;
-            const v0 = sr / SUB, v1 = (sr + 1) / SUB;
-            const za = interp(u0, v0), zb = interp(u1, v0), zc = interp(u1, v1), zd = interp(u0, v1);
-            const pa = proj(r + v0, c + u0, za);
-            const pb = proj(r + v0, c + u1, zb);
-            const pc = proj(r + v1, c + u1, zc);
-            const pd = proj(r + v1, c + u0, zd);
-            const avgZ = (za + zb + zc + zd) / 4;
-            const t = Math.max(0, Math.min(1, (avgZ - minV) / span));
-            const fill = isB
-              ? `rgb(${Math.round(180 + 70 * t)},${Math.round(90 + 95 * t)},${Math.round(25 + 25 * t)})`
-              : `rgb(${Math.round(20 + 35 * t)},${Math.round(105 + 85 * t)},${Math.round(165 + 75 * t)})`;
-            const stroke = isB ? "rgba(60,25,0,0.45)" : "rgba(0,30,55,0.45)";
-            quads.push({
-              pts: [pa, pb, pc, pd],
-              fill,
-              stroke,
-              depth: (pa.depth + pb.depth + pc.depth + pd.depth) / 4,
-            });
+        div.querySelector('[data-act="setA"]').onclick = () => { selAId = e.id; setMode("compare"); renderAll(); };
+        div.querySelector('[data-act="setB"]').onclick = () => { selBId = e.id; setMode("compare"); renderAll(); };
+        div.querySelector('[data-act="add3d"]').onclick = () => {
+          extra3dIds.push(e.id);
+          reset3DAngle();
+          setMode("compare");
+          setCompare3dMode("side");
+          renderAll();
+        };
+        div.querySelector('[data-act="view"]').onclick = () => { selSingleId = e.id; setMode("single"); renderAll(); };
+        div.querySelector('[data-act="rename"]').onclick = async () => {
+          const n = prompt("New name for snapshot:", e.name);
+          if (n && n.trim()) {
+            e.name = n.trim();
+            await persistSnapshots();
+            renderAll();
           }
+        };
+        div.querySelector('[data-act="del"]').onclick = async () => {
+          if (!confirm(`Delete snapshot "${e.name}"?`)) return;
+          snapshots = snapshots.filter((x) => x.id !== e.id);
+          extra3dIds = extra3dIds.filter((id) => id !== e.id);
+          await persistSnapshots();
+          renderAll();
+        };
+        listEl.appendChild(div);
+      }
+    }
+
+    function coordFor(mesh, r, c) {
+      const rows = mesh.matrix.length, cols = mesh.matrix[0].length;
+      const x = mesh.mesh_min[0] + (cols > 1 ? (c / (cols - 1)) * (mesh.mesh_max[0] - mesh.mesh_min[0]) : 0);
+      const y = mesh.mesh_min[1] + (rows > 1 ? (r / (rows - 1)) * (mesh.mesh_max[1] - mesh.mesh_min[1]) : 0);
+      return { x, y };
+    }
+
+    function renderHeatmap(el, mesh, minV, maxV, isDiff, onHover) {
+      const mat = mesh.matrix;
+      const rows = mat.length, cols = mat[0].length;
+      el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      el.innerHTML = "";
+      const maxAbs = Math.max(Math.abs(minV), Math.abs(maxV));
+      for (let r = rows - 1; r >= 0; r--) {
+        for (let c = 0; c < cols; c++) {
+          const v = mat[r][c];
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.style.background = isDiff ? diffColor(v, maxAbs) : heightColor(v, minV, maxV);
+          cell.textContent = (isDiff && v > 0 ? "+" : "") + v.toFixed(2);
+          cell.onmouseenter = () => onHover(r, c);
+          cell.onmouseleave = () => onHover(-1, -1);
+          el.appendChild(cell);
         }
       }
     }
-  }
 
-  pushSurface(matA, false);
-  pushSurface(matB, true);
-  quads.sort((a, b) => a.depth - b.depth);
+    function highlightCell(r, c) {
+      document.querySelectorAll(".cell.hover").forEach((el) => el.classList.remove("hover"));
+      if (r < 0 || c < 0) return;
+      document.querySelectorAll(`.cell[data-r="${r}"][data-c="${c}"]`).forEach((el) => el.classList.add("hover"));
+    }
 
-  for (const q of quads) {
-    ctx.beginPath();
-    ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
-    ctx.lineTo(q.pts[1].sx, q.pts[1].sy);
-    ctx.lineTo(q.pts[2].sx, q.pts[2].sy);
-    ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
-    ctx.closePath();
-    ctx.fillStyle = q.fill;
-    ctx.fill();
-    ctx.strokeStyle = q.stroke;
-    ctx.lineWidth = 0.7;
-    ctx.stroke();
-  }
-
-  const pf = proj(0, (cols - 1) / 2, minV);
-  const pb = proj(rows - 1, (cols - 1) / 2, minV);
-  const pl = proj((rows - 1) / 2, 0, minV);
-  const pr = proj((rows - 1) / 2, cols - 1, minV);
-  ctx.fillStyle = "#e0e0e0";
-  ctx.font = "bold 11px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("FRONT", pf.sx, Math.min(h - 6, pf.sy + 18));
-  ctx.fillText("BACK", pb.sx, Math.max(14, pb.sy - 8));
-  ctx.fillStyle = "#9e9e9e";
-  ctx.fillText("L", Math.max(10, pl.sx - 12), pl.sy + 4);
-  ctx.fillText("R", Math.min(w - 10, pr.sx + 12), pr.sy + 4);
-  ctx.textAlign = "left";
-}
-
-function getAll3DSlots() {
-  const slots = [
-    { key: "A", label: "3D A", id: selAId, removable: false },
-    { key: "B", label: "3D B", id: selBId, removable: false },
-  ];
-  extra3dIds.forEach((id, idx) => {
-    const letter = String.fromCharCode(67 + idx);
-    slots.push({ key: "extra_" + idx, extraIdx: idx, label: "3D " + letter, id, removable: true });
-  });
-  return slots;
-}
-
-function rebuildSide3DGrid() {
-  const container = $("box3dSide");
-  const slots = getAll3DSlots();
-  container.innerHTML = "";
-  for (const slot of slots) {
-    const mesh = findEntry(slot.id);
-    const st = mesh ? meshStats(mesh.matrix) : null;
-    const box = document.createElement("div");
-    box.className = "map-box";
-
-    const head = document.createElement("div");
-    head.className = "map-head";
-
-    const left = document.createElement("div");
-    left.style.display = "flex";
-    left.style.alignItems = "center";
-    left.style.gap = "6px";
-    const lbl = document.createElement("span");
-    lbl.textContent = slot.label + ":";
-    const sel = document.createElement("select");
-    populateSelectOptions(sel, slot.id);
-    sel.onchange = () => {
-      if (slot.key === "A") { selAId = sel.value; renderAll(); }
-      else if (slot.key === "B") { selBId = sel.value; renderAll(); }
-      else { extra3dIds[slot.extraIdx] = sel.value; rebuildSide3DGrid(); redraw3DActive(); }
-    };
-    left.appendChild(lbl);
-    left.appendChild(sel);
-
-    const right = document.createElement("div");
-    right.style.display = "flex";
-    right.style.alignItems = "center";
-    right.style.gap = "6px";
-    const sub = document.createElement("span");
-    sub.className = "map-sub";
-    sub.textContent = st ? `Range ${st.range.toFixed(3)} mm` : "—";
-    right.appendChild(sub);
-
-    if (slot.removable) {
-      const btnRm = document.createElement("button");
-      btnRm.className = "sm danger";
-      btnRm.textContent = "×";
-      btnRm.title = "Remove 3D viewport";
-      btnRm.onclick = () => {
-        extra3dIds.splice(slot.extraIdx, 1);
-        rebuildSide3DGrid();
+    function bindOrbitDrag(cv) {
+      cv.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastMouse = { x: e.clientX, y: e.clientY };
+        cv.setPointerCapture(e.pointerId);
+      });
+      cv.addEventListener("pointerup", () => { dragging = false; });
+      cv.addEventListener("pointercancel", () => { dragging = false; });
+      cv.addEventListener("pointermove", (e) => {
+        if (!dragging || !lastMouse) return;
+        rotZ += (e.clientX - lastMouse.x) * 0.01;
+        rotX = Math.max(-1.55, Math.min(1.55, rotX + (e.clientY - lastMouse.y) * 0.01));
+        lastMouse = { x: e.clientX, y: e.clientY };
         redraw3DActive();
-      };
-      right.appendChild(btnRm);
+      });
     }
 
-    head.appendChild(left);
-    head.appendChild(right);
+    function draw3DSurface(canvas, mesh, scaleOpts = null) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      if (!mesh) return;
 
-    const cv = document.createElement("canvas");
-    cv.className = "surf3d";
-    cv.width = 520;
-    cv.height = 310;
-    cv.dataset.slotKey = slot.key;
-    bindOrbitDrag(cv);
+      const mat = mesh.matrix;
+      const rows = mat.length, cols = mat[0].length;
+      const st = meshStats(mat);
+      const minV = scaleOpts ? scaleOpts.minV : st.min;
+      const maxV = scaleOpts ? scaleOpts.maxV : st.max;
+      const refZ = scaleOpts ? scaleOpts.refZ : st.mean;
+      const span = Math.max(maxV - minV, 0.05);
+      const zScale = 0.52 / span;
+      const scaleXY = Math.min(w, h) * 0.78;
 
-    box.appendChild(head);
-    box.appendChild(cv);
-    container.appendChild(box);
-  }
-}
+      const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
 
-function redraw3DActive() {
-  if (mode === "single") {
-    draw3DSurface($("canvas3d"), findEntry(selSingleId), null);
-    return;
-  }
-  const shared = $("chkSharedScale").checked;
+      function proj(r, c, z) {
+        const x0 = (cols > 1 ? c / (cols - 1) : 0.5) - 0.5;
+        const y0 = (rows > 1 ? r / (rows - 1) : 0.5) - 0.5;
+        const z0 = (z - refZ) * zScale;
+        const x1 = x0 * cosZ - y0 * sinZ;
+        const y1 = x0 * sinZ + y0 * cosZ;
+        const camY = z0 * cosX + y1 * sinX;
+        const camZ = -y1 * cosX + z0 * sinX;
+        const persp = 2.6 / (2.6 - camZ * 0.65);
+        return {
+          sx: w * 0.5 + x1 * scaleXY * persp,
+          sy: h * 0.54 - camY * (scaleXY * 0.92) * persp,
+          depth: camZ,
+        };
+      }
 
-  if (compare3dMode === "side") {
-    const slots = getAll3DSlots();
-    const meshes = slots.map((s) => findEntry(s.id)).filter(Boolean);
-    if (!meshes.length) return;
-    let minAll = Infinity, maxAll = -Infinity;
-    for (const m of meshes) {
-      const st = meshStats(m.matrix);
-      if (st.min < minAll) minAll = st.min;
-      if (st.max > maxAll) maxAll = st.max;
+      const quads = [];
+      for (let r = 0; r < rows - 1; r++) {
+        for (let c = 0; c < cols - 1; c++) {
+          const z00 = mat[r][c], z10 = mat[r][c + 1], z11 = mat[r + 1][c + 1], z01 = mat[r + 1][c];
+          const p00 = proj(r, c, z00), p10 = proj(r, c + 1, z10), p11 = proj(r + 1, c + 1, z11), p01 = proj(r + 1, c, z01);
+          quads.push({
+            pts: [p00, p10, p11, p01],
+            avgZ: (z00 + z10 + z11 + z01) / 4,
+            depth: (p00.depth + p10.depth + p11.depth + p01.depth) / 4,
+          });
+        }
+      }
+      quads.sort((a, b) => a.depth - b.depth);
+
+      for (const q of quads) {
+        ctx.beginPath();
+        ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
+        ctx.lineTo(q.pts[1].sx, q.pts[1].sy);
+        ctx.lineTo(q.pts[2].sx, q.pts[2].sy);
+        ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
+        ctx.closePath();
+        ctx.fillStyle = heightColor(q.avgZ, minV, maxV);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,0.45)";
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      }
+
+      const pf = proj(0, (cols - 1) / 2, minV);
+      const pb = proj(rows - 1, (cols - 1) / 2, minV);
+      const pl = proj((rows - 1) / 2, 0, minV);
+      const pr = proj((rows - 1) / 2, cols - 1, minV);
+      ctx.fillStyle = "#d4d4d4";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("FRONT", pf.sx, Math.min(h - 6, pf.sy + 18));
+      ctx.fillText("BACK", pb.sx, Math.max(14, pb.sy - 8));
+      ctx.fillStyle = "#9e9e9e";
+      ctx.fillText("L", Math.max(10, pl.sx - 12), pl.sy + 4);
+      ctx.fillText("R", Math.min(w - 10, pr.sx + 12), pr.sy + 4);
+      ctx.textAlign = "left";
     }
-    const scaleOpts = shared ? { minV: minAll, maxV: maxAll, refZ: (minAll + maxAll) / 2 } : null;
-    const canvases = $("box3dSide").querySelectorAll("canvas.surf3d");
-    slots.forEach((slot, i) => {
-      if (canvases[i]) draw3DSurface(canvases[i], findEntry(slot.id), scaleOpts);
-    });
-  } else {
-    const a = findEntry(selAId);
-    const b = findEntry(selBId);
-    if (!a || !b) return;
-    const stA = meshStats(a.matrix);
-    const stB = meshStats(b.matrix);
-    draw3DOverlay($("canvas3dOverlay"), a, b, Math.min(stA.min, stB.min), Math.max(stA.max, stB.max));
-  }
-}
 
-function renderCompare() {
-  const a = findEntry(selAId);
-  const b = findEntry(selBId);
-  if (!a || !b) return;
+    function draw3DOverlay(canvas, meshA, meshB, minV, maxV) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      if (!meshA || !meshB) return;
 
-  const stA = meshStats(a.matrix);
-  const stB = meshStats(b.matrix);
-  const sameGrid = stA.rows === stB.rows && stA.cols === stB.cols;
+      const matB = meshB.matrix;
+      const rows = matB.length, cols = matB[0].length;
+      const sameGrid = meshA.matrix.length === rows && meshA.matrix[0].length === cols;
+      const refZ = (minV + maxV) / 2;
+      const span = Math.max(maxV - minV, 0.05);
+      const zScale = 0.52 / span;
+      const scaleXY = Math.min(w * 0.72, h * 0.84);
 
-  const diffMat = [];
-  for (let r = 0; r < stA.rows; r++) {
-    const row = [];
-    for (let c = 0; c < stA.cols; c++) {
-      const valA = a.matrix[r][c];
-      const valB = sameGrid ? b.matrix[r][c] : sampleBilinear(b, coordFor(a, r, c).x, coordFor(a, r, c).y);
-      row.push(valA - valB);
+      const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+      function proj(rf, cf, z) {
+        const x0 = (cols > 1 ? cf / (cols - 1) : 0.5) - 0.5;
+        const y0 = (rows > 1 ? rf / (rows - 1) : 0.5) - 0.5;
+        const z0 = (z - refZ) * zScale;
+        const x1 = x0 * cosZ - y0 * sinZ;
+        const y1 = x0 * sinZ + y0 * cosZ;
+        const camY = z0 * cosX + y1 * sinX;
+        const camZ = -y1 * cosX + z0 * sinX;
+        const persp = 2.6 / (2.6 - camZ * 0.65);
+        return {
+          sx: w * 0.5 + x1 * scaleXY * persp,
+          sy: h * 0.54 - camY * (scaleXY * 0.85) * persp,
+          depth: camZ,
+        };
+      }
+
+      const matA = [];
+      for (let r = 0; r < rows; r++) {
+        const row = [];
+        for (let c = 0; c < cols; c++) {
+          if (sameGrid) row.push(meshA.matrix[r][c]);
+          else {
+            const pt = coordFor(meshB, r, c);
+            row.push(sampleBilinear(meshA, pt.x, pt.y));
+          }
+        }
+        matA.push(row);
+      }
+
+      const SUB = 2;
+      const quads = [];
+      function pushSurface(mat, isB) {
+        for (let r = 0; r < rows - 1; r++) {
+          for (let c = 0; c < cols - 1; c++) {
+            const z00 = mat[r][c], z10 = mat[r][c + 1], z11 = mat[r + 1][c + 1], z01 = mat[r + 1][c];
+            const interp = (u, v) =>
+              (z00 * (1 - u) + z10 * u) * (1 - v) + (z01 * (1 - u) + z11 * u) * v;
+            for (let sr = 0; sr < SUB; sr++) {
+              for (let sc = 0; sc < SUB; sc++) {
+                const u0 = sc / SUB, u1 = (sc + 1) / SUB;
+                const v0 = sr / SUB, v1 = (sr + 1) / SUB;
+                const za = interp(u0, v0), zb = interp(u1, v0), zc = interp(u1, v1), zd = interp(u0, v1);
+                const pa = proj(r + v0, c + u0, za);
+                const pb = proj(r + v0, c + u1, zb);
+                const pc = proj(r + v1, c + u1, zc);
+                const pd = proj(r + v1, c + u0, zd);
+                const avgZ = (za + zb + zc + zd) / 4;
+                const t = Math.max(0, Math.min(1, (avgZ - minV) / span));
+                const fill = isB
+                  ? `rgb(${Math.round(180 + 70 * t)},${Math.round(90 + 95 * t)},${Math.round(25 + 25 * t)})`
+                  : `rgb(${Math.round(20 + 35 * t)},${Math.round(105 + 85 * t)},${Math.round(165 + 75 * t)})`;
+                const stroke = isB ? "rgba(60,25,0,0.45)" : "rgba(0,30,55,0.45)";
+                quads.push({
+                  pts: [pa, pb, pc, pd],
+                  fill,
+                  stroke,
+                  depth: (pa.depth + pb.depth + pc.depth + pd.depth) / 4,
+                });
+              }
+            }
+          }
+        }
+      }
+
+      pushSurface(matA, false);
+      pushSurface(matB, true);
+      quads.sort((a, b) => a.depth - b.depth);
+
+      for (const q of quads) {
+        ctx.beginPath();
+        ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
+        ctx.lineTo(q.pts[1].sx, q.pts[1].sy);
+        ctx.lineTo(q.pts[2].sx, q.pts[2].sy);
+        ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
+        ctx.closePath();
+        ctx.fillStyle = q.fill;
+        ctx.fill();
+        ctx.strokeStyle = q.stroke;
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+
+      const pf = proj(0, (cols - 1) / 2, minV);
+      const pb = proj(rows - 1, (cols - 1) / 2, minV);
+      const pl = proj((rows - 1) / 2, 0, minV);
+      const pr = proj((rows - 1) / 2, cols - 1, minV);
+      ctx.fillStyle = "#e0e0e0";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("FRONT", pf.sx, Math.min(h - 6, pf.sy + 18));
+      ctx.fillText("BACK", pb.sx, Math.max(14, pb.sy - 8));
+      ctx.fillStyle = "#9e9e9e";
+      ctx.fillText("L", Math.max(10, pl.sx - 12), pl.sy + 4);
+      ctx.fillText("R", Math.min(w - 10, pr.sx + 12), pr.sy + 4);
+      ctx.textAlign = "left";
     }
-    diffMat.push(row);
-  }
-  const diffMesh = { ...a, matrix: diffMat };
-  const stD = meshStats(diffMat);
-  const maxAbsDiff = Math.max(Math.abs(stD.min), Math.abs(stD.max));
-  const rangeDelta = stA.range - stB.range;
 
-  $("compareStats").innerHTML = `
+    function getAll3DSlots() {
+      const slots = [
+        { key: "A", label: "3D A", id: selAId, removable: false },
+        { key: "B", label: "3D B", id: selBId, removable: false },
+      ];
+      extra3dIds.forEach((id, idx) => {
+        const letter = String.fromCharCode(67 + idx);
+        slots.push({ key: "extra_" + idx, extraIdx: idx, label: "3D " + letter, id, removable: true });
+      });
+      return slots;
+    }
+
+    function rebuildSide3DGrid() {
+      const container = $("box3dSide");
+      const slots = getAll3DSlots();
+      container.innerHTML = "";
+      for (const slot of slots) {
+        const mesh = findEntry(slot.id);
+        const st = mesh ? meshStats(mesh.matrix) : null;
+        const box = document.createElement("div");
+        box.className = "map-box";
+
+        const head = document.createElement("div");
+        head.className = "map-head";
+
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.alignItems = "center";
+        left.style.gap = "6px";
+        const lbl = document.createElement("span");
+        lbl.textContent = slot.label + ":";
+        const sel = document.createElement("select");
+        populateSelectOptions(sel, slot.id);
+        sel.onchange = () => {
+          if (slot.key === "A") { selAId = sel.value; renderAll(); }
+          else if (slot.key === "B") { selBId = sel.value; renderAll(); }
+          else { extra3dIds[slot.extraIdx] = sel.value; rebuildSide3DGrid(); redraw3DActive(); }
+        };
+        left.appendChild(lbl);
+        left.appendChild(sel);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.alignItems = "center";
+        right.style.gap = "6px";
+        const sub = document.createElement("span");
+        sub.className = "map-sub";
+        sub.textContent = st ? `Range ${st.range.toFixed(3)} mm` : "—";
+        right.appendChild(sub);
+
+        if (slot.removable) {
+          const btnRm = document.createElement("button");
+          btnRm.className = "sm danger";
+          btnRm.textContent = "×";
+          btnRm.title = "Remove 3D viewport";
+          btnRm.onclick = () => {
+            extra3dIds.splice(slot.extraIdx, 1);
+            rebuildSide3DGrid();
+            redraw3DActive();
+          };
+          right.appendChild(btnRm);
+        }
+
+        head.appendChild(left);
+        head.appendChild(right);
+
+        const cv = document.createElement("canvas");
+        cv.className = "surf3d";
+        cv.width = 520;
+        cv.height = 310;
+        cv.dataset.slotKey = slot.key;
+        bindOrbitDrag(cv);
+
+        box.appendChild(head);
+        box.appendChild(cv);
+        container.appendChild(box);
+      }
+    }
+
+    function redraw3DActive() {
+      if (mode === "single") {
+        draw3DSurface($("canvas3d"), findEntry(selSingleId), null);
+        return;
+      }
+      const shared = $("chkSharedScale").checked;
+
+      if (compare3dMode === "side") {
+        const slots = getAll3DSlots();
+        const meshes = slots.map((s) => findEntry(s.id)).filter(Boolean);
+        if (!meshes.length) return;
+        let minAll = Infinity, maxAll = -Infinity;
+        for (const m of meshes) {
+          const st = meshStats(m.matrix);
+          if (st.min < minAll) minAll = st.min;
+          if (st.max > maxAll) maxAll = st.max;
+        }
+        const scaleOpts = shared ? { minV: minAll, maxV: maxAll, refZ: (minAll + maxAll) / 2 } : null;
+        const canvases = $("box3dSide").querySelectorAll("canvas.surf3d");
+        slots.forEach((slot, i) => {
+          if (canvases[i]) draw3DSurface(canvases[i], findEntry(slot.id), scaleOpts);
+        });
+      } else {
+        const a = findEntry(selAId);
+        const b = findEntry(selBId);
+        if (!a || !b) return;
+        const stA = meshStats(a.matrix);
+        const stB = meshStats(b.matrix);
+        draw3DOverlay($("canvas3dOverlay"), a, b, Math.min(stA.min, stB.min), Math.max(stA.max, stB.max));
+      }
+    }
+
+    function renderCompare() {
+      const a = findEntry(selAId);
+      const b = findEntry(selBId);
+      if (!a || !b) return;
+
+      const stA = meshStats(a.matrix);
+      const stB = meshStats(b.matrix);
+      const sameGrid = stA.rows === stB.rows && stA.cols === stB.cols;
+
+      const diffMat = [];
+      for (let r = 0; r < stA.rows; r++) {
+        const row = [];
+        for (let c = 0; c < stA.cols; c++) {
+          const valA = a.matrix[r][c];
+          const valB = sameGrid ? b.matrix[r][c] : sampleBilinear(b, coordFor(a, r, c).x, coordFor(a, r, c).y);
+          row.push(valA - valB);
+        }
+        diffMat.push(row);
+      }
+      const diffMesh = { ...a, matrix: diffMat };
+      const stD = meshStats(diffMat);
+      const maxAbsDiff = Math.max(Math.abs(stD.min), Math.abs(stD.max));
+      const rangeDelta = stA.range - stB.range;
+
+      $("compareStats").innerHTML = `
     <div class="stat-card"><div class="stat-lbl">Mesh A (New) Range</div><div class="stat-val">${stA.range.toFixed(3)} mm</div></div>
     <div class="stat-card"><div class="stat-lbl">Mesh B (Old) Range</div><div class="stat-val">${stB.range.toFixed(3)} mm</div></div>
     <div class="stat-card"><div class="stat-lbl">Range Change (A − B)</div><div class="stat-val ${rangeDelta <= 0 ? "good" : "bad"}">${fmtMM(rangeDelta, true)} mm</div></div>
@@ -1986,202 +2323,203 @@ function renderCompare() {
     <div class="stat-card"><div class="stat-lbl">Avg Z Shift</div><div class="stat-val">${fmtMM(stD.mean, true)} mm</div></div>
   `;
 
-  const shared = $("chkSharedScale").checked;
-  const minA = shared ? Math.min(stA.min, stB.min) : stA.min;
-  const maxA = shared ? Math.max(stA.max, stB.max) : stA.max;
-  const minB = shared ? minA : stB.min;
-  const maxB = shared ? maxA : stB.max;
+      const shared = $("chkSharedScale").checked;
+      const minA = shared ? Math.min(stA.min, stB.min) : stA.min;
+      const maxA = shared ? Math.max(stA.max, stB.max) : stA.max;
+      const minB = shared ? minA : stB.min;
+      const maxB = shared ? maxA : stB.max;
 
-  $("titleA").textContent = "A: " + a.name;
-  $("subA").textContent = `${stA.cols}×${stA.rows} · ${a.bedTemp ?? "?"}°C`;
-  $("titleB").textContent = "B: " + b.name;
-  $("subB").textContent = `${stB.cols}×${stB.rows} · ${b.bedTemp ?? "?"}°C`;
-  $("subDiff").textContent = sameGrid ? "Exact point match" : "Interpolated to A grid";
+      $("titleA").textContent = "A: " + a.name;
+      $("subA").textContent = `${stA.cols}×${stA.rows} · ${a.bedTemp ?? "?"}°C`;
+      $("titleB").textContent = "B: " + b.name;
+      $("subB").textContent = `${stB.cols}×${stB.rows} · ${b.bedTemp ?? "?"}°C`;
+      $("subDiff").textContent = sameGrid ? "Exact point match" : "Interpolated to A grid";
 
-  $("legA").innerHTML = `<span>${fmtMM(minA)} mm</span><span>${fmtMM((minA + maxA) / 2)} mm</span><span>${fmtMM(maxA, true)} mm</span>`;
-  $("legB").innerHTML = `<span>${fmtMM(minB)} mm</span><span>${fmtMM((minB + maxB) / 2)} mm</span><span>${fmtMM(maxB, true)} mm</span>`;
-  $("legDiff").innerHTML = `<span>-${maxAbsDiff.toFixed(3)} mm</span><span>0.000</span><span>+${maxAbsDiff.toFixed(3)} mm</span>`;
+      $("legA").innerHTML = `<span>${fmtMM(minA)} mm</span><span>${fmtMM((minA + maxA) / 2)} mm</span><span>${fmtMM(maxA, true)} mm</span>`;
+      $("legB").innerHTML = `<span>${fmtMM(minB)} mm</span><span>${fmtMM((minB + maxB) / 2)} mm</span><span>${fmtMM(maxB, true)} mm</span>`;
+      $("legDiff").innerHTML = `<span>-${maxAbsDiff.toFixed(3)} mm</span><span>0.000</span><span>+${maxAbsDiff.toFixed(3)} mm</span>`;
 
-  const onHover = (r, c) => {
-    highlightCell(r, c);
-    if (r < 0) {
-      $("hoverInfo").textContent = "Hover any 2D grid cell to inspect exact coordinates & height values.";
-      return;
+      const onHover = (r, c) => {
+        highlightCell(r, c);
+        if (r < 0) {
+          $("hoverInfo").textContent = "Hover any 2D grid cell to inspect exact coordinates & height values.";
+          return;
+        }
+        const rA = Math.min(r, stA.rows - 1), cA = Math.min(c, stA.cols - 1);
+        const pt = coordFor(a, rA, cA);
+        const vA = a.matrix[rA][cA];
+        const vB = sameGrid ? b.matrix[rA][cA] : sampleBilinear(b, pt.x, pt.y);
+        $("hoverInfo").innerHTML =
+          `Point <strong>X=${pt.x.toFixed(1)} mm, Y=${pt.y.toFixed(1)} mm</strong> &nbsp;|&nbsp; ` +
+          `A: <strong>${fmtMM(vA, true)} mm</strong> &nbsp;|&nbsp; B: <strong>${fmtMM(vB, true)} mm</strong> &nbsp;|&nbsp; ` +
+          `Diff (A−B): <strong>${fmtMM(vA - vB, true)} mm</strong>`;
+      };
+
+      renderHeatmap($("mapA"), a, minA, maxA, false, onHover);
+      renderHeatmap($("mapB"), b, minB, maxB, false, onHover);
+      renderHeatmap($("mapDiff"), diffMesh, -maxAbsDiff, maxAbsDiff, true, onHover);
+      rebuildSide3DGrid();
+      redraw3DActive();
     }
-    const rA = Math.min(r, stA.rows - 1), cA = Math.min(c, stA.cols - 1);
-    const pt = coordFor(a, rA, cA);
-    const vA = a.matrix[rA][cA];
-    const vB = sameGrid ? b.matrix[rA][cA] : sampleBilinear(b, pt.x, pt.y);
-    $("hoverInfo").innerHTML =
-      `Point <strong>X=${pt.x.toFixed(1)} mm, Y=${pt.y.toFixed(1)} mm</strong> &nbsp;|&nbsp; ` +
-      `A: <strong>${fmtMM(vA, true)} mm</strong> &nbsp;|&nbsp; B: <strong>${fmtMM(vB, true)} mm</strong> &nbsp;|&nbsp; ` +
-      `Diff (A−B): <strong>${fmtMM(vA - vB, true)} mm</strong>`;
-  };
 
-  renderHeatmap($("mapA"), a, minA, maxA, false, onHover);
-  renderHeatmap($("mapB"), b, minB, maxB, false, onHover);
-  renderHeatmap($("mapDiff"), diffMesh, -maxAbsDiff, maxAbsDiff, true, onHover);
-  rebuildSide3DGrid();
-  redraw3DActive();
-}
-
-function renderSingle() {
-  const m = findEntry(selSingleId);
-  if (!m) return;
-  const st = meshStats(m.matrix);
-  $("titleSingle").textContent = m.name;
-  $("subSingle").textContent = `${st.cols}×${st.rows} · Bed ${m.bedTemp ?? "?"}°C`;
-  $("singleStats").innerHTML = `
+    function renderSingle() {
+      const m = findEntry(selSingleId);
+      if (!m) return;
+      const st = meshStats(m.matrix);
+      $("titleSingle").textContent = m.name;
+      $("subSingle").textContent = `${st.cols}×${st.rows} · Bed ${m.bedTemp ?? "?"}°C`;
+      $("singleStats").innerHTML = `
     <div class="stat-card"><div class="stat-lbl">Range</div><div class="stat-val">${st.range.toFixed(3)} mm</div></div>
     <div class="stat-card"><div class="stat-lbl">Min</div><div class="stat-val">${fmtMM(st.min, true)} mm</div></div>
     <div class="stat-card"><div class="stat-lbl">Max</div><div class="stat-val">${fmtMM(st.max, true)} mm</div></div>
     <div class="stat-card"><div class="stat-lbl">Mean</div><div class="stat-val">${fmtMM(st.mean, true)} mm</div></div>
   `;
-  $("legSingle").innerHTML = `<span>${fmtMM(st.min)} mm</span><span>${fmtMM(st.mean)} mm</span><span>${fmtMM(st.max, true)} mm</span>`;
-  renderHeatmap($("mapSingle"), m, st.min, st.max, false, (r, c) => {
-    highlightCell(r, c);
-    if (r < 0) {
-      $("hoverInfo").textContent = "Hover any 2D grid cell to inspect exact coordinates & height values.";
-      return;
+      $("legSingle").innerHTML = `<span>${fmtMM(st.min)} mm</span><span>${fmtMM(st.mean)} mm</span><span>${fmtMM(st.max, true)} mm</span>`;
+      renderHeatmap($("mapSingle"), m, st.min, st.max, false, (r, c) => {
+        highlightCell(r, c);
+        if (r < 0) {
+          $("hoverInfo").textContent = "Hover any 2D grid cell to inspect exact coordinates & height values.";
+          return;
+        }
+        const pt = coordFor(m, r, c);
+        $("hoverInfo").innerHTML =
+          `Point <strong>X=${pt.x.toFixed(1)} mm, Y=${pt.y.toFixed(1)} mm</strong> &nbsp;|&nbsp; Height: <strong>${fmtMM(m.matrix[r][c], true)} mm</strong>`;
+      });
+      redraw3DActive();
     }
-    const pt = coordFor(m, r, c);
-    $("hoverInfo").innerHTML =
-      `Point <strong>X=${pt.x.toFixed(1)} mm, Y=${pt.y.toFixed(1)} mm</strong> &nbsp;|&nbsp; Height: <strong>${fmtMM(m.matrix[r][c], true)} mm</strong>`;
-  });
-  redraw3DActive();
-}
 
-function setMode(m) {
-  mode = m;
-  $("tabCompare").classList.toggle("active", m === "compare");
-  $("tabSingle").classList.toggle("active", m === "single");
-  $("viewCompare").style.display = m === "compare" ? "" : "none";
-  $("viewSingle").style.display = m === "single" ? "" : "none";
-}
+    function setMode(m) {
+      mode = m;
+      $("tabCompare").classList.toggle("active", m === "compare");
+      $("tabSingle").classList.toggle("active", m === "single");
+      $("viewCompare").style.display = m === "compare" ? "" : "none";
+      $("viewSingle").style.display = m === "single" ? "" : "none";
+    }
 
-function setCompare3dMode(m) {
-  compare3dMode = m;
-  $("btn3dSide").classList.toggle("active", m === "side");
-  $("btn3dOverlay").classList.toggle("active", m === "overlay");
-  $("box3dSide").style.display = m === "side" ? "" : "none";
-  $("box3dOverlay").style.display = m === "overlay" ? "" : "none";
-  redraw3DActive();
-}
+    function setCompare3dMode(m) {
+      compare3dMode = m;
+      $("btn3dSide").classList.toggle("active", m === "side");
+      $("btn3dOverlay").classList.toggle("active", m === "overlay");
+      $("box3dSide").style.display = m === "side" ? "" : "none";
+      $("box3dOverlay").style.display = m === "overlay" ? "" : "none";
+      redraw3DActive();
+    }
 
-function renderAll() {
-  renderListAndSelects();
-  if (mode === "compare") renderCompare();
-  else renderSingle();
-}
+    function renderAll() {
+      renderListAndSelects();
+      if (mode === "compare") renderCompare();
+      else renderSingle();
+    }
 
-// Static 3D canvases drag binding
-bindOrbitDrag($("canvas3d"));
-bindOrbitDrag($("canvas3dOverlay"));
+    // Static 3D canvases drag binding
+    bindOrbitDrag($("canvas3d"));
+    bindOrbitDrag($("canvas3dOverlay"));
 
-// UI Events
-$("tabCompare").onclick = () => { setMode("compare"); renderAll(); };
-$("tabSingle").onclick = () => { setMode("single"); renderAll(); };
-$("btn3dSide").onclick = () => setCompare3dMode("side");
-$("btn3dOverlay").onclick = () => setCompare3dMode("overlay");
-$("btn3dReset").onclick = () => { reset3DAngle(); redraw3DActive(); };
-$("selA").onchange = () => { selAId = $("selA").value; renderAll(); };
-$("selB").onchange = () => { selBId = $("selB").value; renderAll(); };
-$("selSingle").onchange = () => { selSingleId = $("selSingle").value; renderAll(); };
-$("chkSharedScale").onchange = () => renderAll();
-$("btnSwap").onclick = () => { const t = selAId; selAId = selBId; selBId = t; renderAll(); };
+    // UI Events
+    $("tabCompare").onclick = () => { setMode("compare"); renderAll(); };
+    $("tabSingle").onclick = () => { setMode("single"); renderAll(); };
+    $("btn3dSide").onclick = () => setCompare3dMode("side");
+    $("btn3dOverlay").onclick = () => setCompare3dMode("overlay");
+    $("btn3dReset").onclick = () => { reset3DAngle(); redraw3DActive(); };
+    $("selA").onchange = () => { selAId = $("selA").value; renderAll(); };
+    $("selB").onchange = () => { selBId = $("selB").value; renderAll(); };
+    $("selSingle").onchange = () => { selSingleId = $("selSingle").value; renderAll(); };
+    $("chkSharedScale").onchange = () => renderAll();
+    $("btnSwap").onclick = () => { const t = selAId; selAId = selBId; selBId = t; renderAll(); };
 
-$("btnAdd3d").onclick = () => {
-  const used = new Set([selAId, selBId, ...extra3dIds]);
-  const all = getAllEntries();
-  const next = all.find((e) => !used.has(e.id)) || all[0];
-  extra3dIds.push(next ? next.id : "__live__");
-  reset3DAngle();
-  setCompare3dMode("side");
-  rebuildSide3DGrid();
-  redraw3DActive();
-};
+    $("btnAdd3d").onclick = () => {
+      const used = new Set([selAId, selBId, ...extra3dIds]);
+      const all = getAllEntries();
+      const next = all.find((e) => !used.has(e.id)) || all[0];
+      extra3dIds.push(next ? next.id : "__live__");
+      reset3DAngle();
+      setCompare3dMode("side");
+      rebuildSide3DGrid();
+      redraw3DActive();
+    };
 
-$("btnAutoSave").onclick = () => {
-  autoSave = !autoSave;
-  localStorage.setItem(LS_AUTO, String(autoSave));
-  updateAutoBtn();
-};
+    $("btnAutoSave").onclick = () => {
+      autoSave = !autoSave;
+      localStorage.setItem(LS_AUTO, String(autoSave));
+      updateAutoBtn();
+    };
 
-$("btnRefresh").onclick = async () => {
-  await fetchLiveMesh();
-  await autoCaptureIfNew(true);
-  renderAll();
-};
+    $("btnRefresh").onclick = async () => {
+      await fetchLiveMesh();
+      await autoCaptureIfNew(true);
+      renderAll();
+    };
 
-$("btnSave").onclick = async () => {
-  await fetchLiveMesh();
-  if (!liveMesh) {
-    alert("No live bed mesh available on the printer right now.");
-    return;
-  }
-  const st = meshStats(liveMesh.matrix);
-  const hhmm = formatHHMM(new Date());
-  const defaultBase = `Mesh ${st.cols}×${st.rows} · ${liveMesh.bedTemp}°C`;
-  const typed = $("snapName").value.trim();
-  let finalLabel;
-  if (typed) {
-    finalLabel = withTimeSuffix(typed, hhmm);
-    $("snapName").value = "";
-  } else {
-    const desc = `Saving ${st.cols}×${st.rows} mesh (Range ${st.range.toFixed(3)} mm, Bed ${liveMesh.bedTemp}°C). Enter a name — (${hhmm}) is added automatically.`;
-    finalLabel = await askSnapshotName("Name Mesh Snapshot", desc, defaultBase, hhmm);
-    if (!finalLabel) return;
-  }
-  await saveNewSnapshotWithLabel(finalLabel, "Saved to printer DB", "ok");
-  renderAll();
-};
-
-$("btnExport").onclick = () => {
-  const blob = new Blob([JSON.stringify(snapshots, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `kobra_s1_meshes_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-};
-
-$("btnImport").onclick = () => $("fileImport").click();
-$("fileImport").onchange = async (ev) => {
-  const file = ev.target.files[0];
-  if (!file) return;
-  try {
-    const arr = JSON.parse(await file.text());
-    if (!Array.isArray(arr)) throw new Error("Expected JSON array");
-    const existingIds = new Set(snapshots.map((s) => s.id));
-    let imported = 0;
-    for (const s of arr) {
-      if (s && s.matrix && !existingIds.has(s.id)) {
-        snapshots.push(s);
-        imported++;
+    $("btnSave").onclick = async () => {
+      await fetchLiveMesh();
+      if (!liveMesh) {
+        alert("No live bed mesh available on the printer right now.");
+        return;
       }
-    }
-    if (imported > 0) reset3DAngle();
-    await persistSnapshots();
-    renderAll();
-  } catch (e) {
-    alert("Import failed: " + e.message);
-  }
-  ev.target.value = "";
-};
+      const st = meshStats(liveMesh.matrix);
+      const hhmm = formatHHMM(new Date());
+      const defaultBase = `Mesh ${st.cols}×${st.rows} · ${liveMesh.bedTemp}°C`;
+      const typed = $("snapName").value.trim();
+      let finalLabel;
+      if (typed) {
+        finalLabel = withTimeSuffix(typed, hhmm);
+        $("snapName").value = "";
+      } else {
+        const desc = `Saving ${st.cols}×${st.rows} mesh (Range ${st.range.toFixed(3)} mm, Bed ${liveMesh.bedTemp}°C). Enter a name — (${hhmm}) is added automatically.`;
+        finalLabel = await askSnapshotName("Name Mesh Snapshot", desc, defaultBase, hhmm);
+        if (!finalLabel) return;
+      }
+      await saveNewSnapshotWithLabel(finalLabel, "Saved to printer DB", "ok");
+      renderAll();
+    };
 
-(async function init() {
-  updateAutoBtn();
-  applyCamState();
-  initProbeOptions();
-  initHoldTimer();
-  await Promise.all([fetchLiveMesh(), loadSnapshots(), loadMacros(), pollTemps(), refreshLightStatus()]);
-  setInterval(pollTemps, 2500);
-  selAId = snapshots.length ? snapshots[0].id : "__live__";
-  selBId = snapshots.length >= 2 ? snapshots[1].id : (snapshots[0] ? snapshots[0].id : "__live__");
-  selSingleId = snapshots.length ? snapshots[0].id : "__live__";
-  renderAll();
-  const captured = await autoCaptureIfNew();
-  if (captured) renderAll();
-})();
-</script>
+    $("btnExport").onclick = () => {
+      const blob = new Blob([JSON.stringify(snapshots, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `kobra_s1_meshes_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    };
+
+    $("btnImport").onclick = () => $("fileImport").click();
+    $("fileImport").onchange = async (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      try {
+        const arr = JSON.parse(await file.text());
+        if (!Array.isArray(arr)) throw new Error("Expected JSON array");
+        const existingIds = new Set(snapshots.map((s) => s.id));
+        let imported = 0;
+        for (const s of arr) {
+          if (s && s.matrix && !existingIds.has(s.id)) {
+            snapshots.push(s);
+            imported++;
+          }
+        }
+        if (imported > 0) reset3DAngle();
+        await persistSnapshots();
+        renderAll();
+      } catch (e) {
+        alert("Import failed: " + e.message);
+      }
+      ev.target.value = "";
+    };
+
+    (async function init() {
+      updateAutoBtn();
+      applyCamState();
+      initProbeOptions();
+      initHoldTimer();
+      await Promise.all([fetchLiveMesh(), loadSnapshots(), loadMacros(), pollTemps(), refreshLightStatus()]);
+      setInterval(pollTemps, 2500);
+      selAId = snapshots.length ? snapshots[0].id : "__live__";
+      selBId = snapshots.length >= 2 ? snapshots[1].id : (snapshots[0] ? snapshots[0].id : "__live__");
+      selSingleId = snapshots.length ? snapshots[0].id : "__live__";
+      renderAll();
+      const captured = await autoCaptureIfNew();
+      if (captured) renderAll();
+    })();
+  </script>
 </body>
+
 </html>

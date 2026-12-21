@@ -18,7 +18,7 @@ Because GoKlipper only stores one `default` bed mesh profile at a time, comparin
   - Pick **Grid** (`3×3` through `9×9`) and **Taps** (`1–3`) on the fly—clicking any bed-leveling macro injects `PROBE_COUNT`, `ALGORITHM`, and `SAMPLES` directly into `BED_MESH_CALIBRATE` without editing `printer.custom.cfg` or rebooting.
 - **Mainsail-Synced Macros & Printer Controls:**
   - Automatically loads your Mainsail macro group order and button colors (or discovers `BED_LEVEL` macros from Klipper config).
-  - Live editable **Bed** (0–120°C) and **Nozzle** (0–320°C) target temperatures, **Motors Off** (`M84`), **Heaters Off**, **Cancel Print**, and **Emergency STOP**.
+  - Live editable **Bed** (0–120°C) and **Nozzle** (0–320°C) target temperatures, adjustable **Hold** timer (`5–120 min`), **Motors Off** (`M84`), **Heaters Off**, and **Emergency STOP**.
 - **Live Camera & Chamber Light:** Embedded camera stream (`/webcam/?action=stream` with snapshot fallback) and one-click Chamber Light toggle.
 
 ---
